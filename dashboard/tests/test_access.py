@@ -34,10 +34,10 @@ def test_disabled_staff_cannot_open_the_dashboard(client):
 @pytest.mark.django_db
 def test_dashboard_link_shown_only_to_staff(client, customer, staff):
     client.force_login(customer)
-    assert DASHBOARD_URL.encode() not in client.get(reverse("home")).content
+    assert DASHBOARD_URL.encode() not in client.get(reverse("catalog:product_list")).content
 
     client.force_login(staff)
-    assert DASHBOARD_URL.encode() in client.get(reverse("home")).content
+    assert DASHBOARD_URL.encode() in client.get(reverse("catalog:product_list")).content
 
 
 @pytest.mark.django_db

@@ -1,0 +1,6 @@
+{# Placeholder until the cart exists (Phase 3). Sold-out products get a disabled button. #}
+{% if product.availability.can_buy %}
+  <button type="button" class="btn btn-primary {{ extra_class }}">Add to cart</button>
+{% else %}
+  <button type="button" class="btn btn-primary {{ extra_class }}" disabled aria-disabled="true">Add to cart</button>
+{% endif %}

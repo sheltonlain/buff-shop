@@ -8,7 +8,7 @@ from .forms import RegistrationForm
 class RegisterView(CreateView):
     form_class = RegistrationForm
     template_name = "accounts/register.html"
-    success_url = reverse_lazy("home")
+    success_url = reverse_lazy("catalog:product_list")
 
     def form_valid(self, form):
         response = super().form_valid(form)

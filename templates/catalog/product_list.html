@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Shop · Buff Shop{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-col gap-4">
+  <div>
+    <h1 class="text-3xl font-bold">Shop</h1>
+    <p class="text-base-content/70">Textbooks, Buff apparel, and devices. Order online, pay and pick up in store.</p>
+  </div>
+
+  <form method="get" action="{% url 'catalog:product_list' %}" role="search"
+        class="flex flex-col gap-2 rounded-box bg-base-100 p-3 shadow sm:flex-row sm:items-center">
+    <label class="input w-full sm:flex-1">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+      <input type="search" name="q" value="{{ query }}" placeholder="Search products" aria-label="Search products">
+    </label>
+    <select name="category" class="select w-full sm:w-52" aria-label="Category">
+      <option value="">All categories</option>
+      {% for category in categories %}
+        <option value="{{ category.pk }}" {% if category == selected_category %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary flex-1 sm:flex-none">Search</button>
+      {% if query or selected_category %}
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-ghost flex-1 sm:flex-none">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if query or selected_category %}
+    <p class="text-sm text-base-content/70">
+      {{ products|length }} result{{ products|length|pluralize }}
+      {% if query %}for &ldquo;{{ query }}&rdquo;{% endif %}
+      {% if selected_category %}in {{ selected_category.name }}{% endif %}
+    </p>
+  {% endif %}
+</div>
+
+{% if products %}
+  <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for product in products %}
+      <li class="card bg-base-100 shadow-sm transition hover:shadow-md">
+        <a href="{{ product.get_absolute_url }}" class="block aspect-[4/3] overflow-hidden rounded-t-box">
+          {% include "catalog/partials/product_image.html" %}
+        </a>
+        <div class="card-body gap-2 p-4">
+          <p class="text-xs uppercase tracking-wide text-base-content/60">{{ product.category.name }}</p>
+          <h2 class="card-title text-lg">
+            <a href="{{ product.get_absolute_url }}" class="link-hover">{{ product.name }}</a>
+          </h2>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-lg font-semibold">${{ product.price }}</span>
+            {% include "catalog/partials/availability_badge.html" %}
+          </div>
+          <div class="card-actions mt-2">
+            {% include "catalog/partials/add_to_cart_button.html" with extra_class="btn-sm w-full" %}
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="rounded-box bg-base-100 p-10 text-center shadow">
+    <p class="text-lg font-semibold">No products found.</p>
+    <p class="text-base-content/70">Try a different search or category.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · Buff Shop{% endblock %}
+{% block content %}
+<div class="breadcrumbs mb-4 text-sm">
+  <ul>
+    <li><a href="{% url 'catalog:product_list' %}">Shop</a></li>
+    <li><a href="{% url 'catalog:product_list' %}?category={{ product.category.pk }}">{{ product.category.name }}</a></li>
+    <li>{{ product.name }}</li>
+  </ul>
+</div>
+
+<article class="card bg-base-100 shadow md:card-side">
+  <figure class="aspect-[4/3] md:w-1/2 md:aspect-auto md:min-h-80">
+    {% include "catalog/partials/product_image.html" %}
+  </figure>
+  <div class="card-body md:w-1/2">
+    <p class="text-sm uppercase tracking-wide text-base-content/60">{{ product.category.name }}</p>
+    <h1 class="card-title text-3xl">{{ product.name }}</h1>
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="text-2xl font-semibold">${{ product.price }}</span>
+      {% include "catalog/partials/availability_badge.html" with extra_class="badge-lg" %}
+    </div>
+    {% if product.description %}
+      <p class="whitespace-pre-line text-base-content/80">{{ product.description }}</p>
+    {% endif %}
+    <p class="text-sm text-base-content/60">Pay in person when you pick up your order.</p>
+    <div class="card-actions mt-4">
+      {% include "catalog/partials/add_to_cart_button.html" with extra_class="w-full sm:w-auto" %}
+    </div>
+  </div>
+</article>
+{% endblock %}

@@ -30,6 +30,50 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 2: public catalog with search and category filter
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 2`
+2. `Yes go ahead`: approved the two TDD behaviours (availability badge
+   thresholds; reusable catalog search).
+3. `looks right, go ahead`: approved the RED badge-threshold test.
+4. `yes, go ahead`: moved on to the second behaviour.
+5. `looks right, go ahead`: approved the RED search test.
+6. `yes, go ahead`: build the rest of Phase 2.
+7. `Resend your message and try again`: Claude's reply had stopped after
+   saying it would write the seed data, without doing it.
+8. `everything on the checklist works, go ahead`: verify the acceptance
+   criteria.
+9. `Yes and update PROMPTS, commit, and push`: accepted the CLAUDE.md
+   additions.
+
+### Summary
+- **Outcome:** Built Phase 2. A new `catalog` app with Category and Product
+  (stock and price can't go negative, categories are `PROTECT`ed, archiving
+  uses `is_active`). The public catalog now lives at `/`: a responsive grid
+  with photo or "No photo" placeholder, price, a green/amber/red availability
+  badge, keyword search, a category dropdown and a Clear button. Product
+  detail pages show price, description, category and availability; sold-out
+  items keep a disabled "Add to cart". Search is a reusable
+  `catalog.services.search_products`, and badges come from
+  `Product.availability` using the shared `LOW_STOCK_THRESHOLD`. The seed adds
+  Textbooks, Buff Apparel and Devices with 7 products (one at 3, one at 0).
+  Two behaviours were built with TDD; 34 tests pass and Ruff is clean. All
+  seven Phase 2 criteria are ticked. CLAUDE.md gained a Routes rule and a
+  pointer to the low-stock constant.
+- **Deviations:** None from Claude's recommendations. Claude made a few
+  choices on its own: the `home` route was replaced by
+  `catalog:product_list` everywhere, archived products' detail pages return
+  404, unknown category filters are ignored rather than erroring, and the
+  in-stock "Add to cart" button is a placeholder until Phase 3.
+- **Sideways:** One of Claude's replies stalled after announcing the seed work
+  and had to be resent. The first seed version created a stray category for
+  every new product; the new seed test caught it and it was fixed. A headless
+  phone-width screenshot looked cut off, but that was the browser's minimum
+  window width, confirmed with a 520px shot.
+
+---
+
 ## 2026-12-07 — CLAUDE.md and Phase 1: project skeleton and accounts
 
 ### Prompts

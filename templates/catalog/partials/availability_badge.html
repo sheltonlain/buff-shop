@@ -1,0 +1,4 @@
+{# Full class names are spelled out so Tailwind's scanner finds them. #}
+{% with availability=product.availability %}
+<span class="badge whitespace-nowrap {% if availability.level == 'out' %}badge-error{% elif availability.level == 'low' %}badge-warning{% else %}badge-success{% endif %} {{ extra_class }}">{{ availability.label }}</span>
+{% endwith %}

@@ -5,7 +5,7 @@
   <div class="card-body items-center text-center">
     <h1 class="card-title text-2xl">Access denied</h1>
     <p>You don't have permission to view this page.</p>
-    <a href="{% url 'home' %}" class="btn btn-primary mt-2">Back to the shop</a>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary mt-2">Back to the shop</a>
   </div>
 </div>
 {% endblock %}

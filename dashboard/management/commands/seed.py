@@ -1,9 +1,13 @@
 """Create Buff Shop demo data. Safe to rerun: it resets demo records to a known state."""
 
+from decimal import Decimal
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.factories import StaffFactory, UserFactory
+from catalog.factories import CategoryFactory, ProductFactory
+from catalog.models import Product
 
 ADMIN_PASSWORD = "BuffAdmin!2026"
 CUSTOMER_PASSWORD = "BuffShop!2026"
@@ -15,12 +19,67 @@ DEMO_USERS = [
     ("ben", "Ben", "Carter", False, CUSTOMER_PASSWORD),
 ]
 
+DEMO_PRODUCTS = {
+    # category: [(name, price, stock, description), ...]
+    "Textbooks": [
+        (
+            "Calculus: Early Transcendentals",
+            "189.99",
+            12,
+            "Required text for MATH 1300 and 2300. Hardcover, 9th edition.",
+        ),
+        (
+            "Introduction to Psychology",
+            "95.50",
+            3,  # low stock
+            "Covers PSYC 1001. Includes an online study-guide access code.",
+        ),
+    ],
+    "Buff Apparel": [
+        (
+            "Buff Classic Hoodie",
+            "54.99",
+            25,
+            "Heavyweight fleece hoodie in maroon with the gold Buff logo.",
+        ),
+        ("Buff Logo Tee", "19.99", 40, "Soft cotton tee with the Buff logo across the chest."),
+        (
+            "Buff Baseball Cap",
+            "24.00",
+            0,  # out of stock
+            "Adjustable maroon cap with an embroidered gold Buff logo.",
+        ),
+    ],
+    "Devices": [
+        (
+            "Graphing Calculator",
+            "129.00",
+            15,
+            "Color graphing calculator approved for campus math and science exams.",
+        ),
+        (
+            "USB-C Laptop Charger",
+            "39.99",
+            8,
+            "65W USB-C charger that works with most laptops, tablets, and phones.",
+        ),
+    ],
+}
+
 
 class Command(BaseCommand):
     help = "Create (or reset) Buff Shop demo data."
 
     @transaction.atomic
     def handle(self, *args, **options):
+        self.seed_users()
+        self.seed_catalog()
+
+        self.stdout.write(self.style.SUCCESS("Demo data ready."))
+        self.stdout.write(f"  Admin:     admin / {ADMIN_PASSWORD}")
+        self.stdout.write(f"  Customers: alice, ben / {CUSTOMER_PASSWORD}")
+
+    def seed_users(self):
         for username, first, last, is_staff, password in DEMO_USERS:
             factory = StaffFactory if is_staff else UserFactory
             user = factory(username=username)
@@ -33,6 +92,16 @@ class Command(BaseCommand):
             user.set_password(password)
             user.save()
 
-        self.stdout.write(self.style.SUCCESS("Demo data ready."))
-        self.stdout.write(f"  Admin:     admin / {ADMIN_PASSWORD}")
-        self.stdout.write(f"  Customers: alice, ben / {CUSTOMER_PASSWORD}")
+    def seed_catalog(self):
+        for category_name, products in DEMO_PRODUCTS.items():
+            category = CategoryFactory(name=category_name)
+            for name, price, stock, description in products:
+                product = Product.objects.filter(name=name).first() or ProductFactory(
+                    name=name, category=category
+                )
+                product.category = category
+                product.price = Decimal(price)
+                product.stock = stock
+                product.description = description
+                product.is_active = True
+                product.save()

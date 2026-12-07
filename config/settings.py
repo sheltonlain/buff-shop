@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "django_tailwind_cli",
     "accounts",
+    "catalog",
     "dashboard",
 ]
 
@@ -83,8 +84,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "home"
+LOGIN_REDIRECT_URL = "catalog:product_list"
+LOGOUT_REDIRECT_URL = "catalog:product_list"
 
 
 LANGUAGE_CODE = "en-us"

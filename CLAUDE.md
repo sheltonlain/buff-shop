@@ -19,7 +19,8 @@ Python, Django, SQLite, uv, Tailwind + DaisyUI (django-tailwind-cli), HTMX (djan
 ## Key rules
 - **Auth:** Admin = `is_staff` only (no Groups or role fields). Dashboard: anonymous → login, non-staff → 403. Catalog is public; cart, checkout, and orders require login. `is_active=False` cannot log in.
 - **Stock:** Never reserved by the cart. Deducted only at checkout, in one transaction with conditional updates. Any shortfall or archived product rolls back the whole order. Stock never goes negative.
-- **Low stock:** One threshold, `< 5`, shared by customer badges and admin alerts.
+- **Routes:** The catalog at `/` is `catalog:product_list`; there is no `home` route. Login, logout, and register redirect there.
+- **Low stock:** One threshold, `< 5`, shared by customer badges and admin alerts. Use `catalog.models.LOW_STOCK_THRESHOLD` and `Product.availability`, never a hard-coded 5.
 - **Order snapshots:** OrderItem stores name and unit price at purchase. Receipts and analytics use snapshots.
 - **Statuses:** Placed → Preparing → Ready for Pick Up → Picked Up, forward only. Staff can cancel any non-final order, which restores stock atomically. Picked Up is set only via passcode/QR verification. Validate every transition on the server.
 - **Passcode:** 8 chars, `secrets`, no `0 O 1 I L`, unique, shown as `XXXX-XXXX`. Matching ignores case, dashes, and whitespace. QR encodes the admin pickup URL with `?code=`.

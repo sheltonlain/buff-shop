@@ -15,7 +15,7 @@ def log_in(client, username, password=DEFAULT_PASSWORD):
 def test_login_with_correct_credentials(client, customer):
     response = log_in(client, customer.username)
     assert response.context["user"] == customer
-    assert response.redirect_chain[-1][0] == reverse("home")
+    assert response.redirect_chain[-1][0] == reverse("catalog:product_list")
 
 
 @pytest.mark.django_db
@@ -42,10 +42,10 @@ def test_logout_ends_the_session(client, customer):
 
 @pytest.mark.django_db
 def test_navbar_shows_login_links_or_user_name(client, customer):
-    response = client.get(reverse("home"))
+    response = client.get(reverse("catalog:product_list"))
     assert b"Log in" in response.content and b"Register" in response.content
 
     client.force_login(customer)
-    response = client.get(reverse("home"))
+    response = client.get(reverse("catalog:product_list"))
     assert customer.first_name.encode() in response.content
     assert b"Log out" in response.content

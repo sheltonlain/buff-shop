@@ -67,13 +67,13 @@ Add the Category and Product models. The public catalog page lists active produc
 
 ### Acceptance criteria
 
-- [ ] Anonymous visitors can browse, search, filter, and open product detail pages
-- [ ] Archived (`is_active=False`) products never appear in listings or search
-- [ ] Search is case-insensitive across name and description, and combines with the category filter
-- [ ] Badge thresholds are correct: ≥5 In stock, 1–4 "Only N left!", 0 Out of stock. Out-of-stock products show a disabled add button.
-- [ ] Products without an image show a placeholder. Image upload storage is configured.
-- [ ] The seed adds Textbooks, Buff Apparel, and Devices with at least 6 products, including low-stock and out-of-stock examples
-- [ ] Unit tests cover badge thresholds and search/filter behavior
+- [x] Anonymous visitors can browse, search, filter, and open product detail pages
+- [x] Archived (`is_active=False`) products never appear in listings or search
+- [x] Search is case-insensitive across name and description, and combines with the category filter
+- [x] Badge thresholds are correct: ≥5 In stock, 1–4 "Only N left!", 0 Out of stock. Out-of-stock products show a disabled add button.
+- [x] Products without an image show a placeholder. Image upload storage is configured.
+- [x] The seed adds Textbooks, Buff Apparel, and Devices with at least 6 products, including low-stock and out-of-stock examples
+- [x] Unit tests cover badge thresholds and search/filter behavior
 
 ---
 
