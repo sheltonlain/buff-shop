@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My orders · Buff Shop{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-3xl font-bold">My orders</h1>
+  <p class="text-base-content/70">Check the status here, then bring your passcode when an order is ready for pickup.</p>
+</div>
+
+{% if orders %}
+  {# Phone: stacked cards #}
+  <ul class="space-y-3 sm:hidden">
+    {% for order in orders %}
+      <li>
+        <a href="{{ order.get_absolute_url }}" class="card bg-base-100 shadow hover:shadow-md">
+          <div class="card-body p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold">{{ order.number }}</span>
+              {% include "orders/partials/status_badge.html" %}
+            </div>
+            <div class="flex items-center justify-between text-sm text-base-content/70">
+              <span>{{ order.created_at|date:"M j, Y" }}</span>
+              <span class="font-semibold text-base-content">${{ order.total }}</span>
+            </div>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {# Tablet / desktop: table #}
+  <div class="hidden overflow-x-auto rounded-box bg-base-100 shadow sm:block">
+    <table class="table">
+      <thead>
+        <tr><th>Order</th><th>Placed</th><th>Status</th><th class="text-right">Total</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr class="hover">
+            <td class="font-semibold">{{ order.number }}</td>
+            <td>{{ order.created_at|date:"M j, Y g:i A" }}</td>
+            <td>{% include "orders/partials/status_badge.html" %}</td>
+            <td class="text-right">${{ order.total }}</td>
+            <td class="text-right"><a href="{{ order.get_absolute_url }}" class="btn btn-ghost btn-sm">View receipt</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card bg-base-100 shadow">
+    <div class="card-body items-center text-center">
+      <p>You haven't placed any orders yet.</p>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Start shopping</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

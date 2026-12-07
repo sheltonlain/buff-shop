@@ -1,0 +1,16 @@
+{# Passcode and QR code for collecting an order. Needs `order` and `qr_svg`. #}
+<section class="card bg-base-100 shadow md:col-span-2">
+  <div class="card-body items-center text-center">
+    <h2 class="card-title">Pickup passcode</h2>
+    {% if order.is_final %}
+      <p class="text-base-content/70">This order is {{ order.get_status_display|lower }}, so there is nothing to collect.</p>
+    {% else %}
+      <p class="font-mono text-4xl font-bold tracking-widest text-primary" id="pickup-passcode">{{ order.passcode_display }}</p>
+      <div class="w-48 max-w-full rounded-box bg-white [&>svg]:h-auto [&>svg]:w-full" id="pickup-qr" role="img" aria-label="Pickup QR code for order {{ order.number }}">
+        {{ qr_svg }}
+      </div>
+      <p class="text-sm text-base-content/70">Show this code or QR at the counter when your order is ready. Keep it private: it is how staff know the order is yours.</p>
+      <p class="text-sm text-base-content/70">You pay in person at pickup.</p>
+    {% endif %}
+  </div>
+</section>

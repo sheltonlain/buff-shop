@@ -1,0 +1,2 @@
+{# Order status badge. Needs `order`; optional `size`, e.g. "badge-lg". #}
+<span class="badge {% if order.status == 'placed' %}badge-info{% elif order.status == 'preparing' %}badge-warning{% elif order.status == 'ready' %}badge-success{% elif order.status == 'picked_up' %}badge-neutral{% else %}badge-error{% endif %} {{ size }} whitespace-nowrap">{{ order.get_status_display }}</span>

@@ -1,0 +1,24 @@
+{# Itemized lines using the name and price snapshots taken at checkout. #}
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr><th>Item</th><th class="text-right">Price</th><th class="text-right">Qty</th><th class="text-right">Total</th></tr>
+    </thead>
+    <tbody>
+      {% for item in order.items.all %}
+        <tr>
+          <td>{{ item.product_name }}</td>
+          <td class="text-right">${{ item.unit_price }}</td>
+          <td class="text-right">{{ item.quantity }}</td>
+          <td class="text-right">${{ item.line_total }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="text-base text-base-content">
+        <th colspan="3">Total due at pickup</th>
+        <th class="text-right" id="order-total">${{ order.total }}</th>
+      </tr>
+    </tfoot>
+  </table>
+</div>

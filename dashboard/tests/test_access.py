@@ -48,3 +48,19 @@ def test_django_admin_lives_only_at_django_admin(client):
     # /admin/ is the custom dashboard, not Django's admin.
     assert client.get("/admin/login/").status_code == 404
     assert client.get("/admin/accounts/user/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_pickup_page_is_staff_only_even_from_a_customers_own_qr(client, customer, staff):
+    url = f"{reverse('dashboard:pickup')}?code=K7P3QX9M"
+    response = client.get(url)
+    assert response.status_code == 302
+    assert response.url.startswith(reverse("accounts:login"))
+
+    client.force_login(customer)
+    assert client.get(url).status_code == 403
+
+    client.force_login(staff)
+    response = client.get(url)
+    assert response.status_code == 200
+    assert "K7P3QX9M" in response.content.decode()

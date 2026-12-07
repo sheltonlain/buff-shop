@@ -1,9 +1,11 @@
 """Create Buff Shop demo data. Safe to rerun: it resets demo records to a known state."""
 
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.factories import StaffFactory, UserFactory
 from accounts.models import User
@@ -77,12 +79,15 @@ DEMO_CARTS = {
     "alice": [("Buff Classic Hoodie", 1), ("Buff Logo Tee", 2)],
 }
 
-# Past orders. Product stock above is what is left on the shelf after these, so stock
-# and orders stay consistent. Snapshots copy the seeded name and price.
+# Past orders, oldest first. Product stock above is what is left on the shelf after these,
+# so stock and orders stay consistent. Snapshots copy the seeded name and price.
 DEMO_ORDERS = [
-    # (username, [(product name, quantity), ...])
-    ("alice", [("Calculus: Early Transcendentals", 1), ("Buff Logo Tee", 2)]),
-    ("ben", [("Graphing Calculator", 1), ("Buff Baseball Cap", 1)]),
+    # (username, status, days ago, [(product name, quantity), ...])
+    ("alice", Order.Status.PICKED_UP, 9, [("Calculus: Early Transcendentals", 1)]),
+    ("ben", Order.Status.CANCELLED, 6, [("Buff Classic Hoodie", 1)]),
+    ("alice", Order.Status.READY, 3, [("Buff Logo Tee", 2), ("USB-C Laptop Charger", 1)]),
+    ("ben", Order.Status.PREPARING, 1, [("Graphing Calculator", 1), ("Buff Baseball Cap", 1)]),
+    ("alice", Order.Status.PLACED, 0, [("Introduction to Psychology", 1)]),
 ]
 
 
@@ -135,13 +140,18 @@ class Command(BaseCommand):
                 add_to_cart(user, Product.objects.get(name=product_name), quantity)
 
     def seed_orders(self):
-        demo_customers = User.objects.filter(username__in={u for u, _ in DEMO_ORDERS})
+        demo_customers = User.objects.filter(username__in={order[0] for order in DEMO_ORDERS})
         Order.objects.filter(customer__in=demo_customers).delete()
-        for username, lines in DEMO_ORDERS:
+        now = timezone.now()
+        for username, status, days_ago, lines in DEMO_ORDERS:
             products = [(Product.objects.get(name=name), qty) for name, qty in lines]
             order = OrderFactory(
                 customer=User.objects.get(username=username),
+                status=status,
                 total=sum(product.price * qty for product, qty in products),
             )
             for product, qty in products:
                 OrderItemFactory(order=order, product=product, quantity=qty)
+            # created_at is auto_now_add, so backdate it with an update.
+            placed = now - timedelta(days=days_ago, hours=len(lines))
+            Order.objects.filter(pk=order.pk).update(created_at=placed, updated_at=placed)

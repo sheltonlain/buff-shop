@@ -30,6 +30,49 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 5: order history, receipts, and QR code
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 5`
+2. `Yes go ahead`: approved the three TDD behaviours (order list shows only
+   my orders, newest first; receipt shows snapshot name and price after the
+   product changes; QR encodes the absolute admin pickup URL with the code).
+3. `Yes go ahead`: approved the RED order-list test.
+4. `Yes go ahead`: moved on to the receipt-snapshot behaviour.
+5. `Yes go ahead`: approved the RED receipt-snapshot test.
+6. `Yes go ahead`: moved on to the QR-URL behaviour.
+7. `approved`: approved the RED QR-URL test.
+8. `Yes go ahead`: proceeded with the rest of the phase.
+9. `All verified, go ahead`: manual verification passed.
+10. `Yes add that one line and then proceed with the rest`: approved the
+    proposed one-line CLAUDE.md addition.
+
+### Summary
+- **Outcome:** Built Phase 5. `/orders/` lists the customer's own orders
+  newest first (cards on phones, a table on wider screens, an empty state),
+  and `/orders/<id>/` is an owner-only receipt built from OrderItem
+  snapshots. `orders/qr.py` builds the pickup URL from the request host
+  (`/admin/pickup/?code=<passcode>`) and renders it as an inline SVG QR code
+  with the `qrcode` library (new dependency). The receipt and confirmation
+  pages share a `CustomerOrderMixin` and partials for the items table, status
+  badge, and pickup card; final orders hide the passcode and QR. A
+  staff-only placeholder `dashboard:pickup` route exists for Phase 8 to fill
+  in. Added a "My orders" navbar link, `Order.is_final`, and
+  `Order.get_absolute_url`. The seed now has five backdated orders, one in
+  each status, split between alice and ben. 107 tests and Ruff pass.
+- **Deviations:** None. All recommendations were accepted as proposed. The
+  CLAUDE.md addition was limited to one line, per the earlier "only what is
+  necessary" guidance.
+- **Sideways:** The first draft of the order-list test had a comment that
+  contradicted its setup (it would not have proved date-based ordering); it
+  was fixed before running. Two follow-up test assertions were wrong (the
+  navbar icon is also an `<svg>`, and a template apostrophe is not
+  HTML-escaped) and were corrected. Ruff flagged model method order (DJ012).
+  The QR image cannot be decoded in the test suite, so decoding was
+  confirmed by a manual phone scan.
+
+---
+
 ## 2026-12-07 — Phase 4: checkout and order confirmation
 
 ### Prompts

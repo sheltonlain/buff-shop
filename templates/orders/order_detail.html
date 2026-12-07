@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.number }} · Buff Shop{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <a href="{% url 'orders:order_list' %}" class="link link-hover text-sm">&larr; My orders</a>
+
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h1 class="text-3xl font-bold">Order {{ order.number }}</h1>
+      <p class="text-base-content/70">Placed {{ order.created_at|date:"M j, Y g:i A" }}</p>
+    </div>
+    {% include "orders/partials/status_badge.html" with size="badge-lg" %}
+  </div>
+
+  {% if order.status == "ready" %}
+    <div role="alert" class="alert alert-success"><span>Your order is ready. Bring your passcode or QR code to the counter.</span></div>
+  {% endif %}
+
+  <div class="grid gap-6 md:grid-cols-5">
+    <section class="card bg-base-100 shadow md:col-span-3">
+      <div class="card-body">
+        <h2 class="card-title">Receipt</h2>
+        {% include "orders/partials/receipt_items.html" %}
+        <p class="text-sm text-base-content/70">Prices are what you paid when you ordered.</p>
+      </div>
+    </section>
+
+    {% include "orders/partials/pickup_card.html" %}
+  </div>
+</div>
+{% endblock %}

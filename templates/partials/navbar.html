@@ -9,6 +9,7 @@
       {% if user.is_staff %}
         <a href="{% url 'dashboard:home' %}" class="btn btn-ghost btn-sm text-primary-content">Dashboard</a>
       {% endif %}
+      <a href="{% url 'orders:order_list' %}" class="btn btn-ghost btn-sm text-primary-content">My orders</a>
       <a href="{% url 'cart:cart' %}" class="btn btn-ghost btn-sm text-primary-content">
         Cart <span class="badge badge-secondary badge-sm cart-count">{{ cart_count|default:0 }}</span>
       </a>
@@ -37,6 +38,7 @@
       {% if user.is_authenticated %}
         <li class="menu-title">Hi, {{ user.first_name|default:user.username }}</li>
         {% if user.is_staff %}<li><a href="{% url 'dashboard:home' %}">Dashboard</a></li>{% endif %}
+        <li><a href="{% url 'orders:order_list' %}">My orders</a></li>
         <li>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}

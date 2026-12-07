@@ -29,10 +29,18 @@ class Order(models.Model):
     def __str__(self):
         return self.number
 
+    def get_absolute_url(self):
+        return reverse("orders:order_detail", args=[self.pk])
+
     @property
     def number(self):
         """The customer-facing order number, such as BS-0042."""
         return f"BS-{self.pk:04d}"
+
+    @property
+    def is_final(self):
+        """Picked Up and Cancelled orders can no longer change, or be collected."""
+        return self.status in {self.Status.PICKED_UP, self.Status.CANCELLED}
 
     @property
     def passcode_display(self):

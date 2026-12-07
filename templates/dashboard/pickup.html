@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Verify pickup · Buff Shop{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Verify pickup</h1>
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <p>Pickup verification is coming soon.</p>
+    {% if request.GET.code %}<p>Code: <span class="font-mono">{{ request.GET.code }}</span></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

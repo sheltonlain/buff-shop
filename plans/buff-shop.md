@@ -125,11 +125,11 @@ The `/orders/` page lists the logged-in customer's orders with number, date, sta
 
 ### Acceptance criteria
 
-- [ ] The order list shows only the current user's orders, newest first, with readable `BS-0042` numbers
-- [ ] The receipt shows snapshot prices even after the product is repriced or renamed
-- [ ] Opening another user's order returns 404 (or 403)
-- [ ] A QR code image renders and decodes to `<absolute>/admin/pickup/?code=<passcode>` (the exact path is set in Phase 8)
-- [ ] Tests cover order ownership and snapshot-based receipts
+- [x] The order list shows only the current user's orders, newest first, with readable `BS-0042` numbers
+- [x] The receipt shows snapshot prices even after the product is repriced or renamed
+- [x] Opening another user's order returns 404 (or 403)
+- [x] A QR code image renders and decodes to `<absolute>/admin/pickup/?code=<passcode>` (the exact path is set in Phase 8)
+- [x] Tests cover order ownership and snapshot-based receipts
 
 ---
 

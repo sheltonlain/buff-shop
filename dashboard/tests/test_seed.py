@@ -88,7 +88,6 @@ def test_seed_creates_consistent_historical_orders_and_resets_them_on_rerun():
     orders = Order.objects.prefetch_related("items__product")
     assert {o.customer.username for o in orders} == {"alice", "ben"}
     for order in orders:
-        assert order.status == Order.Status.PLACED
         assert order.total == sum(item.line_total for item in order.items.all())
         for item in order.items.all():
             assert item.product_name == item.product.name
@@ -99,3 +98,12 @@ def test_seed_creates_consistent_historical_orders_and_resets_them_on_rerun():
 
     run_seed()
     assert Order.objects.count() == count
+
+
+@pytest.mark.django_db
+def test_seed_gives_demo_customers_orders_in_every_status():
+    run_seed()
+    assert set(Order.objects.values_list("status", flat=True)) == set(Order.Status.values)
+    for username in ["alice", "ben"]:
+        statuses = Order.objects.filter(customer__username=username).values_list("status")
+        assert len(set(statuses)) >= 2
