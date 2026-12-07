@@ -1,0 +1,48 @@
+{% comment %}
+Cart control for one product. States:
+  in your cart  -> [−] qty [+]   (+ disabled at the stock limit; − at 1 removes it)
+  sold out      -> disabled Add to cart
+  logged in     -> Add to cart
+  anonymous     -> Add to cart link to login, then back here
+HTMX swaps this whole block in place, so the page never jumps. Without JS the forms
+fall back to a normal POST and redirect back to `next`.
+`compact` = smaller buttons for catalog cards.
+{% endcomment %}
+<div class="cart-control w-full {% if not compact %}sm:w-auto{% endif %}">
+  {% if user.is_authenticated and product.cart_quantity %}
+    <div class="flex items-center gap-2 {% if compact %}justify-between{% endif %}">
+      <div class="flex items-center gap-2" role="group" aria-label="{{ product.name }} in your cart">
+        <form method="post" action="{% url 'cart:decrement' product.pk %}"
+              hx-post="{% url 'cart:decrement' product.pk %}" hx-target="closest .cart-control" hx-swap="outerHTML">
+          {% include "catalog/partials/cart_control_fields.html" %}
+          <button type="submit" class="btn btn-primary btn-square {% if compact %}btn-sm{% endif %}"
+                  aria-label="{% if product.cart_quantity == 1 %}Remove {{ product.name }} from cart{% else %}One fewer {{ product.name }}{% endif %}">&minus;</button>
+        </form>
+        <span class="min-w-8 text-center font-semibold" aria-live="polite">
+          {{ product.cart_quantity }}<span class="sr-only"> in your cart</span>
+        </span>
+        <form method="post" action="{% url 'cart:add' product.pk %}"
+              hx-post="{% url 'cart:add' product.pk %}" hx-target="closest .cart-control" hx-swap="outerHTML">
+          {% include "catalog/partials/cart_control_fields.html" %}
+          <button type="submit" class="btn btn-primary btn-square {% if compact %}btn-sm{% endif %}"
+                  aria-label="One more {{ product.name }}"
+                  {% if product.cart_quantity >= product.stock %}disabled title="No more in stock"{% endif %}>+</button>
+        </form>
+      </div>
+      <a href="{% url 'cart:cart' %}" class="link link-hover text-sm">In cart</a>
+    </div>
+  {% elif not product.availability.can_buy %}
+    <button type="button" class="btn btn-primary w-full {% if compact %}btn-sm{% else %}sm:w-auto{% endif %}" disabled aria-disabled="true">Add to cart</button>
+  {% elif user.is_authenticated %}
+    <form method="post" action="{% url 'cart:add' product.pk %}"
+          hx-post="{% url 'cart:add' product.pk %}" hx-target="closest .cart-control" hx-swap="outerHTML">
+      {% include "catalog/partials/cart_control_fields.html" %}
+      <button type="submit" class="btn btn-primary w-full {% if compact %}btn-sm{% else %}sm:w-auto{% endif %}">Add to cart</button>
+    </form>
+  {% else %}
+    <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-full {% if compact %}btn-sm{% else %}sm:w-auto{% endif %}">Add to cart</a>
+  {% endif %}
+  {% if notice %}
+    <p class="mt-1 text-sm font-medium text-error" role="alert">{{ notice }}</p>
+  {% endif %}
+</div>

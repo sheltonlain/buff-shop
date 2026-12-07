@@ -1,5 +1,7 @@
 from django.views.generic import DetailView, ListView
 
+from cart.services import with_cart_quantities
+
 from .models import Category, Product
 from .services import search_products
 
@@ -19,7 +21,8 @@ class ProductListView(ListView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        return search_products(self.query, category=self.category)
+        products = search_products(self.query, category=self.category)
+        return with_cart_quantities(products, self.request.user)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
@@ -35,4 +38,7 @@ class ProductDetailView(DetailView):
 
     template_name = "catalog/product_detail.html"
     context_object_name = "product"
-    queryset = Product.objects.filter(is_active=True).select_related("category")
+
+    def get_queryset(self):
+        products = Product.objects.filter(is_active=True).select_related("category")
+        return with_cart_quantities(products, self.request.user)

@@ -87,12 +87,12 @@ Add the CartItem model and cart service. Anonymous users who press "Add to cart"
 
 ### Acceptance criteria
 
-- [ ] Anonymous add-to-cart and `/cart/` redirect to login
-- [ ] Adding the same product twice gives one line with quantity 2
-- [ ] Quantity changes and removals update the line total and subtotal without a full page reload
-- [ ] The server rejects or clamps quantities above stock. Quantities below 1 remove the line.
-- [ ] The cart survives logout and login
-- [ ] Unit tests cover deduplication, the quantity cap, and subtotal calculation
+- [x] Anonymous add-to-cart and `/cart/` redirect to login
+- [x] Adding the same product twice gives one line with quantity 2
+- [x] Quantity changes and removals update the line total and subtotal without a full page reload
+- [x] The server rejects or clamps quantities above stock. Quantities below 1 remove the line.
+- [x] The cart survives logout and login
+- [x] Unit tests cover deduplication, the quantity cap, and subtotal calculation
 
 ---
 

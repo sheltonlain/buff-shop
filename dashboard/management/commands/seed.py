@@ -6,6 +6,9 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.factories import StaffFactory, UserFactory
+from accounts.models import User
+from cart.models import CartItem
+from cart.services import add_to_cart
 from catalog.factories import CategoryFactory, ProductFactory
 from catalog.models import Product
 
@@ -67,6 +70,12 @@ DEMO_PRODUCTS = {
 }
 
 
+DEMO_CARTS = {
+    # username: [(product name, quantity), ...]
+    "alice": [("Buff Classic Hoodie", 1), ("Buff Logo Tee", 2)],
+}
+
+
 class Command(BaseCommand):
     help = "Create (or reset) Buff Shop demo data."
 
@@ -74,6 +83,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.seed_users()
         self.seed_catalog()
+        self.seed_carts()
 
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
         self.stdout.write(f"  Admin:     admin / {ADMIN_PASSWORD}")
@@ -105,3 +115,10 @@ class Command(BaseCommand):
                 product.description = description
                 product.is_active = True
                 product.save()
+
+    def seed_carts(self):
+        for username, lines in DEMO_CARTS.items():
+            user = User.objects.get(username=username)
+            CartItem.objects.filter(user=user).delete()
+            for product_name, quantity in lines:
+                add_to_cart(user, Product.objects.get(name=product_name), quantity)

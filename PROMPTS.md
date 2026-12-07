@@ -30,6 +30,64 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 3: cart with HTMX quantity editing
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 3`
+2. `Yes`: approved the three TDD behaviours (adding the same product merges
+   into one line; quantity capped at stock and below 1 removes the line;
+   Decimal cart subtotal).
+3. `Yes`: approved the RED deduplication test.
+4. `go ahead`: moved on to the second behaviour.
+5. `go ahead`: approved the RED quantity-cap test, including clamping
+   rather than rejecting.
+6. `yes`: moved on to the third behaviour.
+7. `go ahead`: approved the RED subtotal test.
+8. `yes`: build the rest of Phase 3.
+9. `What is ben's password? Also, if I hit add to cart twice, it does add to
+   my cart both times but the line on the item card in the catalog does not
+   update to say 2.`
+10. `Can we make it to where it is a plus minus button in line with the add
+    to cart button? Otherwise it does work, however it sends me back to the
+    top of the page every time I press add to cart so I have to scroll back
+    down`
+11. Chose "HTMX on cards (Recommended)" when Claude asked how to handle the
+    catalog control, given CLAUDE.md's HTMX limit.
+12. `works, everything checks out`: verify the acceptance criteria.
+13. `yes add both, then commit and push`: accepted both CLAUDE.md additions.
+
+### Summary
+- **Outcome:** Built Phase 3. A new `cart` app with `CartItem` (unique per
+  user and product, quantity at least 1) and a tested service layer:
+  `add_to_cart` merges lines, caps at stock and refuses archived or sold-out
+  products; `set_quantity` clamps to stock and removes lines below 1;
+  `cart_subtotal` sums in Decimal. The `/cart/` page shows lines, line totals,
+  a subtotal and warnings for lines checkout will reject, and quantity changes
+  and removals swap the cart in place with HTMX while both navbar badges
+  update. The catalog cards and product page have an "Add to cart" button
+  that becomes an HTMX − qty + control once the item is in your cart, so the
+  page no longer jumps. Anonymous visitors are sent to login and back to the
+  product. The seed gives alice a cart. Three behaviours were built with TDD;
+  76 tests pass and Ruff is clean. All six Phase 3 criteria are ticked.
+  CLAUDE.md now allows HTMX for the catalog cart control and gained a Cart
+  rule.
+- **Deviations:** I asked for two features the plan didn't include: an
+  in-cart count on catalog cards, then a − / + control with no page jump.
+  Claude asked before using HTMX on the catalog, since CLAUDE.md limited it,
+  and I picked its recommended option. Claude made a few choices on its own:
+  over-stock quantities are clamped rather than rejected (approved at the
+  RED step), the Checkout button is a disabled placeholder until Phase 4, and
+  the plan's architecture section still describes the narrower HTMX use
+  because only checkboxes may be edited there.
+- **Sideways:** The first catalog fix (an "N in your cart" label) still
+  reloaded the page and sent me back to the top, which led to the HTMX
+  control. Claude first put the phone Cart link inside the menu dropdown and
+  moved it out before showing me. One shell command was blocked by a
+  transient permission-check error, so Claude read the files with its file
+  tools instead.
+
+---
+
 ## 2026-12-07 — Phase 2: public catalog with search and category filter
 
 ### Prompts

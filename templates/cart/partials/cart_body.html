@@ -1,0 +1,77 @@
+{% if notice %}
+  <div role="alert" class="alert alert-warning mb-4"><span>{{ notice }}</span></div>
+{% endif %}
+
+{% if items %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <ul class="space-y-3 lg:col-span-2">
+    {% for item in items %}
+      {% with product=item.product %}
+      <li id="cart-line-{{ product.pk }}" class="card bg-base-100 shadow-sm">
+        <div class="card-body flex-row gap-4 p-4">
+          <div class="h-20 w-20 shrink-0 overflow-hidden rounded-box sm:h-24 sm:w-24">
+            {% include "catalog/partials/product_image.html" %}
+          </div>
+          <div class="flex min-w-0 flex-1 flex-col gap-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                {% if product.is_active %}
+                  <a href="{{ product.get_absolute_url }}" class="link-hover font-semibold">{{ product.name }}</a>
+                {% else %}
+                  <span class="font-semibold">{{ product.name }}</span>
+                {% endif %}
+                <p class="text-sm text-base-content/60">${{ product.price }} each</p>
+              </div>
+              <p class="text-lg font-semibold" aria-label="Line total">${{ item.line_total }}</p>
+            </div>
+
+            {% if item.problem %}
+              <p class="text-sm font-medium text-error">{{ item.problem }}</p>
+            {% endif %}
+
+            <div class="flex flex-wrap items-center gap-2">
+              <form method="post" action="{% url 'cart:update' product.pk %}"
+                    hx-post="{% url 'cart:update' product.pk %}" hx-trigger="change, submit"
+                    hx-target="#cart-body" class="flex items-center gap-2" novalidate>
+                {% csrf_token %}
+                <label for="qty-{{ product.pk }}" class="text-sm">Qty</label>
+                <input id="qty-{{ product.pk }}" type="number" name="quantity" value="{{ item.quantity }}"
+                       min="0" max="{{ product.stock }}" step="1" inputmode="numeric"
+                       class="input input-sm w-20">
+                <noscript><button type="submit" class="btn btn-sm">Update</button></noscript>
+              </form>
+              <form method="post" action="{% url 'cart:remove' product.pk %}"
+                    hx-post="{% url 'cart:remove' product.pk %}" hx-target="#cart-body">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm text-error">Remove</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+
+  <aside id="cart-summary" class="card h-fit bg-base-100 shadow">
+    <div class="card-body gap-3">
+      <h2 class="card-title">Summary</h2>
+      <div class="flex justify-between text-sm">
+        <span>Items</span><span>{{ cart_count }}</span>
+      </div>
+      <div class="flex justify-between text-lg font-semibold">
+        <span>Subtotal</span><span id="cart-subtotal">${{ subtotal }}</span>
+      </div>
+      <p class="text-sm text-base-content/60">Pay in person when you pick up your order.</p>
+      <button type="button" class="btn btn-primary w-full" disabled aria-disabled="true">Checkout (coming soon)</button>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-ghost w-full">Keep shopping</a>
+    </div>
+  </aside>
+</div>
+{% else %}
+  <div class="rounded-box bg-base-100 p-10 text-center shadow">
+    <p class="text-lg font-semibold">Your cart is empty.</p>
+    <p class="mb-4 text-base-content/70">Browse the shop and add something you need.</p>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Browse the shop</a>
+  </div>
+{% endif %}

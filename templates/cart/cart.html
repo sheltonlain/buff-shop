@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Your cart · Buff Shop{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-3xl font-bold">Your cart</h1>
+  <p class="text-base-content/70">Nothing is reserved until you check out. You pay in person at pickup.</p>
+</div>
+<div id="cart-body">
+  {% include "cart/partials/cart_body.html" %}
+</div>
+{% endblock %}

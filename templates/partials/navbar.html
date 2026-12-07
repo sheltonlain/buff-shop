@@ -9,6 +9,9 @@
       {% if user.is_staff %}
         <a href="{% url 'dashboard:home' %}" class="btn btn-ghost btn-sm text-primary-content">Dashboard</a>
       {% endif %}
+      <a href="{% url 'cart:cart' %}" class="btn btn-ghost btn-sm text-primary-content">
+        Cart <span class="badge badge-secondary badge-sm cart-count">{{ cart_count|default:0 }}</span>
+      </a>
       <span class="px-2">Hi, {{ user.first_name|default:user.username }}</span>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
@@ -21,6 +24,11 @@
   </nav>
 
   {# Phone #}
+  {% if user.is_authenticated %}
+  <a href="{% url 'cart:cart' %}" class="btn btn-ghost btn-sm text-primary-content sm:hidden">
+    Cart <span class="badge badge-secondary badge-sm cart-count">{{ cart_count|default:0 }}</span>
+  </a>
+  {% endif %}
   <div class="dropdown dropdown-end sm:hidden">
     <button type="button" tabindex="0" class="btn btn-ghost btn-square text-primary-content" aria-label="Open menu">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>

@@ -66,3 +66,16 @@ def test_seed_rerun_resets_products_without_duplicating_them():
     hoodie.refresh_from_db()
     assert hoodie.stock == 25
     assert hoodie.is_active
+
+
+@pytest.mark.django_db
+def test_seed_gives_alice_a_cart_and_resets_it_on_rerun():
+    run_seed()
+    alice = User.objects.get(username="alice")
+    expected = {"Buff Classic Hoodie": 1, "Buff Logo Tee": 2}
+    assert {i.product.name: i.quantity for i in alice.cart_items.all()} == expected
+    assert not User.objects.get(username="ben").cart_items.exists()
+
+    alice.cart_items.all().delete()
+    run_seed()
+    assert {i.product.name: i.quantity for i in alice.cart_items.all()} == expected

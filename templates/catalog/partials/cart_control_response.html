@@ -1,0 +1,3 @@
+{# HTMX response: the product's cart control, plus the navbar cart badges out of band. #}
+{% include "catalog/partials/cart_control.html" %}
+<span hx-swap-oob="innerHTML:.cart-count">{{ cart_count }}</span>
