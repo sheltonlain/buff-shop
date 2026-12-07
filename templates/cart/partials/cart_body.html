@@ -63,7 +63,15 @@
         <span>Subtotal</span><span id="cart-subtotal">${{ subtotal }}</span>
       </div>
       <p class="text-sm text-base-content/60">Pay in person when you pick up your order.</p>
-      <button type="button" class="btn btn-primary w-full" disabled aria-disabled="true">Checkout (coming soon)</button>
+      {% if has_problems %}
+        <p class="text-sm font-medium text-error">Fix the items marked above before checking out.</p>
+        <button type="button" class="btn btn-primary w-full" disabled aria-disabled="true">Place order</button>
+      {% else %}
+        <form method="post" action="{% url 'orders:checkout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary w-full">Place order</button>
+        </form>
+      {% endif %}
       <a href="{% url 'catalog:product_list' %}" class="btn btn-ghost w-full">Keep shopping</a>
     </div>
   </aside>

@@ -34,6 +34,7 @@ def cart_context(user, **extra):
     return {
         "items": items,
         "subtotal": cart_subtotal(items),
+        "has_problems": any(item.problem for item in items),
         "cart_count": cart_count(user),
         **extra,
     }

@@ -106,12 +106,12 @@ Add the Order and OrderItem models and the checkout service. Checkout runs in on
 
 ### Acceptance criteria
 
-- [ ] A successful checkout deducts stock, creates snapshots, sets status Placed, empties the cart, and shows the confirmation page
-- [ ] Insufficient stock on any line rejects the whole order with the item named, and stock is unchanged
-- [ ] Buying exactly the last unit succeeds and leaves stock at 0. Stock never goes negative.
-- [ ] Archived products in the cart are rejected at checkout
-- [ ] Passcodes are 8 characters, contain no 0/O/1/I/L, are unique in the database, and display with a dash
-- [ ] Unit tests cover success, insufficient stock, last unit, multi-item rollback, archived item, and passcode format and uniqueness
+- [x] A successful checkout deducts stock, creates snapshots, sets status Placed, empties the cart, and shows the confirmation page
+- [x] Insufficient stock on any line rejects the whole order with the item named, and stock is unchanged
+- [x] Buying exactly the last unit succeeds and leaves stock at 0. Stock never goes negative.
+- [x] Archived products in the cart are rejected at checkout
+- [x] Passcodes are 8 characters, contain no 0/O/1/I/L, are unique in the database, and display with a dash
+- [x] Unit tests cover success, insufficient stock, last unit, multi-item rollback, archived item, and passcode format and uniqueness
 
 ---
 

@@ -7,6 +7,7 @@ from django.core.management import call_command
 from accounts.models import User
 from catalog.models import LOW_STOCK_THRESHOLD, Category, Product
 from dashboard.management.commands.seed import ADMIN_PASSWORD, CUSTOMER_PASSWORD
+from orders.models import Order
 
 
 def run_seed():
@@ -79,3 +80,22 @@ def test_seed_gives_alice_a_cart_and_resets_it_on_rerun():
     alice.cart_items.all().delete()
     run_seed()
     assert {i.product.name: i.quantity for i in alice.cart_items.all()} == expected
+
+
+@pytest.mark.django_db
+def test_seed_creates_consistent_historical_orders_and_resets_them_on_rerun():
+    run_seed()
+    orders = Order.objects.prefetch_related("items__product")
+    assert {o.customer.username for o in orders} == {"alice", "ben"}
+    for order in orders:
+        assert order.status == Order.Status.PLACED
+        assert order.total == sum(item.line_total for item in order.items.all())
+        for item in order.items.all():
+            assert item.product_name == item.product.name
+            assert item.unit_price == item.product.price
+    count = orders.count()
+    passcodes = set(Order.objects.values_list("passcode", flat=True))
+    assert len(passcodes) == count
+
+    run_seed()
+    assert Order.objects.count() == count

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.number }} placed · Buff Shop{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <div role="alert" class="alert alert-success">
+    <span>Thanks, {{ order.customer.first_name|default:order.customer.username }}! Your order is placed. We'll get it ready for pickup.</span>
+  </div>
+
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h1 class="text-3xl font-bold">Order {{ order.number }}</h1>
+      <p class="text-base-content/70">Placed {{ order.created_at|date:"M j, Y g:i A" }}</p>
+    </div>
+    <span class="badge badge-primary badge-lg">{{ order.get_status_display }}</span>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-5">
+    <section class="card bg-base-100 shadow md:col-span-3">
+      <div class="card-body">
+        <h2 class="card-title">Items</h2>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr><th>Item</th><th class="text-right">Price</th><th class="text-right">Qty</th><th class="text-right">Total</th></tr>
+            </thead>
+            <tbody>
+              {% for item in order.items.all %}
+                <tr>
+                  <td>{{ item.product_name }}</td>
+                  <td class="text-right">${{ item.unit_price }}</td>
+                  <td class="text-right">{{ item.quantity }}</td>
+                  <td class="text-right">${{ item.line_total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="text-base text-base-content">
+                <th colspan="3">Total due at pickup</th>
+                <th class="text-right" id="order-total">${{ order.total }}</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card bg-base-100 shadow md:col-span-2">
+      <div class="card-body items-center text-center">
+        <h2 class="card-title">Pickup passcode</h2>
+        <p class="font-mono text-4xl font-bold tracking-widest text-primary" id="pickup-passcode">{{ order.passcode_display }}</p>
+        <p class="text-sm text-base-content/70">Show this code at the counter when your order is ready. Keep it private: it is how staff know the order is yours.</p>
+        <p class="text-sm text-base-content/70">You pay in person at pickup.</p>
+      </div>
+    </section>
+  </div>
+
+  <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Keep shopping</a>
+</div>
+{% endblock %}

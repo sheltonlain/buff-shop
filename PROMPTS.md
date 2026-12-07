@@ -30,6 +30,45 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 4: checkout and order confirmation
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 4`
+2. `I approve`: approved the three TDD behaviours (whole-order rollback when
+   one line is short; successful checkout including the last unit; passcode
+   format, randomness and uniqueness).
+3. `I approve`: approved the RED passcode test.
+4. `yes`: moved on to the rollback behaviour.
+5. `I approve`: approved the RED rollback test.
+6. `Yes proceed`: moved on to the successful-checkout behaviour.
+7. `I approve`: approved the RED successful-checkout test.
+8. `Manual verification passed, proceed`
+9. `Only add to CLAUDE what is absolutely necessary and cannot be easily
+   figured out. Then go ahead with the rest`
+
+### Summary
+- **Outcome:** Built Phase 4. A new `orders` app with `Order` (statuses,
+  unique passcode, `BS-0042` numbers) and `OrderItem` (name and price
+  snapshots, product `PROTECT`). `orders.services.checkout()` runs in one
+  transaction with conditional stock updates, rejects archived products and
+  empty carts, and rolls back the whole order on any failure, naming the item.
+  `orders/passcodes.py` generates 8-character `secrets` codes without
+  0/O/1/I/L, retries on collision, formats them as `XXXX-XXXX`, and has a
+  normaliser ready for Phase 8. The cart's placeholder button is now a working
+  Place order button (disabled when a line has a problem); `/checkout/` is
+  POST-only and redirects to an owner-only confirmation page. The seed adds
+  one Placed order each for alice and ben, with consistent snapshots and
+  stock. 92 tests and Ruff pass; all six acceptance criteria ticked.
+- **Deviations:** None from Claude's recommendations. Claude offered two
+  CLAUDE.md additions; I asked for only what is essential and not easily
+  figured out, and Claude judged both already covered by code comments and
+  docstrings, so CLAUDE.md was left unchanged.
+- **Sideways:** Two RED runs first failed for the wrong reason
+  (`NotImplementedError` from a passcode stub, then `AttributeError` on a
+  `None` order). Claude changed the stubs to return empty values and added an
+  `isinstance` assertion, so each test failed on an assertion before being
+  shown for approval.
+
 ## 2026-12-07 — Phase 3: cart with HTMX quantity editing
 
 ### Prompts

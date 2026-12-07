@@ -11,6 +11,8 @@ from cart.models import CartItem
 from cart.services import add_to_cart
 from catalog.factories import CategoryFactory, ProductFactory
 from catalog.models import Product
+from orders.factories import OrderFactory, OrderItemFactory
+from orders.models import Order
 
 ADMIN_PASSWORD = "BuffAdmin!2026"
 CUSTOMER_PASSWORD = "BuffShop!2026"
@@ -75,6 +77,14 @@ DEMO_CARTS = {
     "alice": [("Buff Classic Hoodie", 1), ("Buff Logo Tee", 2)],
 }
 
+# Past orders. Product stock above is what is left on the shelf after these, so stock
+# and orders stay consistent. Snapshots copy the seeded name and price.
+DEMO_ORDERS = [
+    # (username, [(product name, quantity), ...])
+    ("alice", [("Calculus: Early Transcendentals", 1), ("Buff Logo Tee", 2)]),
+    ("ben", [("Graphing Calculator", 1), ("Buff Baseball Cap", 1)]),
+]
+
 
 class Command(BaseCommand):
     help = "Create (or reset) Buff Shop demo data."
@@ -84,6 +94,7 @@ class Command(BaseCommand):
         self.seed_users()
         self.seed_catalog()
         self.seed_carts()
+        self.seed_orders()
 
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
         self.stdout.write(f"  Admin:     admin / {ADMIN_PASSWORD}")
@@ -122,3 +133,15 @@ class Command(BaseCommand):
             CartItem.objects.filter(user=user).delete()
             for product_name, quantity in lines:
                 add_to_cart(user, Product.objects.get(name=product_name), quantity)
+
+    def seed_orders(self):
+        demo_customers = User.objects.filter(username__in={u for u, _ in DEMO_ORDERS})
+        Order.objects.filter(customer__in=demo_customers).delete()
+        for username, lines in DEMO_ORDERS:
+            products = [(Product.objects.get(name=name), qty) for name, qty in lines]
+            order = OrderFactory(
+                customer=User.objects.get(username=username),
+                total=sum(product.price * qty for product, qty in products),
+            )
+            for product, qty in products:
+                OrderItemFactory(order=order, product=product, quantity=qty)
