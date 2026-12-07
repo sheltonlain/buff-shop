@@ -1,0 +1,44 @@
+<header class="navbar bg-primary text-primary-content shadow-sm px-4">
+  <div class="flex-1">
+    <a href="{% url 'home' %}" class="btn btn-ghost text-xl text-primary-content">Buff Shop</a>
+  </div>
+
+  {# Desktop / tablet #}
+  <nav class="hidden sm:flex items-center gap-2">
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}
+        <a href="{% url 'dashboard:home' %}" class="btn btn-ghost btn-sm text-primary-content">Dashboard</a>
+      {% endif %}
+      <span class="px-2">Hi, {{ user.first_name|default:user.username }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm text-primary-content">Log in</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-sm">Register</a>
+    {% endif %}
+  </nav>
+
+  {# Phone #}
+  <div class="dropdown dropdown-end sm:hidden">
+    <button type="button" tabindex="0" class="btn btn-ghost btn-square text-primary-content" aria-label="Open menu">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <ul tabindex="0" class="menu dropdown-content z-10 mt-3 w-52 rounded-box bg-base-100 p-2 text-base-content shadow">
+      {% if user.is_authenticated %}
+        <li class="menu-title">Hi, {{ user.first_name|default:user.username }}</li>
+        {% if user.is_staff %}<li><a href="{% url 'dashboard:home' %}">Dashboard</a></li>{% endif %}
+        <li>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full text-left">Log out</button>
+          </form>
+        </li>
+      {% else %}
+        <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+        <li><a href="{% url 'accounts:register' %}">Register</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>

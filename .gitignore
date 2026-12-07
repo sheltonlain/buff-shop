@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Buff Shop
+media/
+staticfiles/
+assets/css/tailwind.css
+.django_tailwind_cli/

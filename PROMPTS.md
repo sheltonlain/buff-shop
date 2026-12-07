@@ -30,6 +30,69 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — CLAUDE.md and Phase 1: project skeleton and accounts
+
+### Prompts
+1. `Help me write CLAUDE.md. Please only write key project requirements and
+   architechture. Keep it short, simple, and to the point. We don't want this
+   file to be verbose. Don't include things that can easily be found with a
+   quick read of the codebase.`
+2. `commit it`
+3. `push it`
+4. `clear`: meant the `/clear` command; Claude said to type it with the slash.
+5. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 1`
+6. `yes, go ahead`: approved the two TDD behaviours (staff-only `/admin/`;
+   registration refuses a taken email and logs the new user in).
+7. `looks right, go ahead`: approved the RED test for staff-only `/admin/`.
+8. `yes, go ahead`: moved on to the second behaviour.
+9. `looks right, go ahead`: approved the RED registration test, including
+   Claude's case-insensitive email check.
+10. `yes, go ahead`: build the rest of Phase 1.
+11. `I was able to register with alice@buffshop.example`
+12. `Can you clear the record with my typo in it please?`
+13. `Give me pretend data to fill in to test that I cannot regster with
+    alice@buffshop.example. For some reason the register keeps blocking my
+    passwords even though they are unique`
+14. `I used your data and got this error:` (pasted Django's four password rules)
+15. `everything on the checklist works. However, now that is says to fix the
+    highlighted fields, nothing is highliighted. The error appears, but that is
+    it. Can we fix that?`
+16. `go ahead`: verify the acceptance criteria.
+17. `Yes and updates PROMPTS, commit, and push`: accepted the CLAUDE.md
+    additions.
+
+### Summary
+- **Outcome:** Wrote a short CLAUDE.md (requirements, architecture, key rules,
+  out of scope) and pushed it. Then built Phase 1: Django 6.1 with uv,
+  `.env`-based settings, Tailwind + DaisyUI with a maroon-and-gold theme,
+  HTMX, Ruff and pytest. Custom User with unique email, registration (refuses
+  taken emails in any letter case, weak or mismatched passwords; logs the user
+  in), login/logout, a responsive layout with a phone menu, a staff-only
+  `/admin/` placeholder, Django's admin moved to `/django-admin/`, and a
+  rerunnable `seed` command (admin, alice, ben). Two behaviours were built
+  with TDD; 21 tests pass and Ruff is clean. All seven Phase 1 criteria are
+  ticked. CLAUDE.md gained run commands, the `StaffRequiredMixin` rule, the
+  seed location, and the theme-colour warning.
+- **Deviations:** None from Claude's recommendations. Claude made a few
+  choices on its own: email matching is case-insensitive (approved at the RED
+  step), the seed command lives in the `dashboard` app, the demo admin is also
+  a superuser so it can use `/django-admin/`, and tests use a fast password
+  hasher.
+- **Sideways:** My "duplicate email got through" report was a typo
+  (`buffahop`); Claude found it in the database and deleted that account on
+  request. The password rules always shown under the field looked like errors,
+  and the password boxes empty after a failed submit, so Claude added an error
+  summary and labelled the rules. The red highlighting then didn't show,
+  because the custom DaisyUI theme had no `error` colour (or border width);
+  Claude added the missing theme values and confirmed with headless
+  screenshots, which also exposed dark-on-maroon navbar text, now fixed.
+  Earlier, DaisyUI's `tailwind-cli-extra` route turned out to be deprecated,
+  so the build was switched to the official CLI with the DaisyUI plugin.
+  Claude also slipped "email and names required" into the TDD green step,
+  disclosed it, and covered it with normal tests.
+
+---
+
 ## 2026-12-07 — Implementation plan from the PRD
 
 ### Prompts

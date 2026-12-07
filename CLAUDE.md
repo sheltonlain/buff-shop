@@ -5,11 +5,16 @@ Campus bookstore ordering site. Customers reserve online and pay in person at pi
 ## Stack
 Python, Django, SQLite, uv, Tailwind + DaisyUI (django-tailwind-cli), HTMX (django-htmx), Ruff, pytest + pytest-django + factory_boy.
 
+## Commands
+- Run: `uv run python manage.py tailwind runserver` (builds CSS and serves)
+- Demo data: `uv run python manage.py seed` (rerunnable)
+- Checks: `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`
+
 ## Architecture
 - Multi-page, server-rendered Django. Not an SPA. HTMX only for cart line updates and the admin reminder bar.
 - Apps: `accounts`, `catalog`, `cart`, `orders`, `dashboard`.
 - Business rules (checkout, cancel/restock, status transitions, passcodes, search, analytics) live in a service/model layer, not views, and are unit tested.
-- Custom staff dashboard at `/admin/`. Django's built-in admin lives at `/django-admin/` (dev tool only).
+- Custom staff dashboard at `/admin/`. Django's built-in admin lives at `/django-admin/` (dev tool only). Every dashboard view must use `StaffRequiredMixin` (`dashboard/mixins.py`).
 
 ## Key rules
 - **Auth:** Admin = `is_staff` only (no Groups or role fields). Dashboard: anonymous → login, non-staff → 403. Catalog is public; cart, checkout, and orders require login. `is_active=False` cannot log in.
@@ -20,7 +25,8 @@ Python, Django, SQLite, uv, Tailwind + DaisyUI (django-tailwind-cli), HTMX (djan
 - **Passcode:** 8 chars, `secrets`, no `0 O 1 I L`, unique, shown as `XXXX-XXXX`. Matching ignores case, dashes, and whitespace. QR encodes the admin pickup URL with `?code=`.
 - **Products:** Archive with `is_active` instead of deleting. Hard delete only if never ordered (`PROTECT`). Categories with products cannot be deleted.
 - **Config:** `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` from `.env`; keep `.env.example` updated.
-- **Seed:** One rerunnable seed command, built on the same factory_boy factories as the tests.
+- **Seed:** One rerunnable command, `dashboard/management/commands/seed.py`, built on the same factory_boy factories as the tests. Each phase extends it.
+- **Theme:** DaisyUI theme colours live in `styles/source.css`. Any colour the theme omits (e.g. `error`) silently renders unstyled.
 
 ## Out of scope
 Online payment, guest checkout, customer cancellation, email, WebSockets, in-page camera scanner, multiple admin roles, deployment, browser-automation tests, taxes/discounts. AI chatbot is a possible final phase only.

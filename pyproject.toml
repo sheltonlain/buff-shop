@@ -1,0 +1,35 @@
+[project]
+name = "buff-shop"
+version = "0.1.0"
+description = "Buff Shop campus bookstore online ordering platform"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.1.4",
+    "django-environ>=0.14.0",
+    "django-htmx>=1.29.0",
+    "django-tailwind-cli>=4.10.1",
+    "pillow>=13.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "factory-boy>=3.3.3",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]

@@ -47,13 +47,13 @@ Set up the Django project with uv, env-based settings, Tailwind/DaisyUI, HTMX, R
 
 ### Acceptance criteria
 
-- [ ] `uv run` starts the dev server and the styled base layout renders on phone, tablet, and desktop widths
-- [ ] Registration rejects mismatched passwords, weak passwords, and duplicate emails. On success the user is logged in.
-- [ ] Login and logout work. Users with `is_active=False` cannot log in.
-- [ ] `/admin/` redirects anonymous users to login, returns 403 for customers, and renders for staff
-- [ ] Django's built-in admin is reachable only at `/django-admin/`
-- [ ] The seed command creates 1 staff admin and 2 customers with documented demo passwords, and can be rerun safely
-- [ ] Ruff passes. Access-control tests cover anonymous, customer, staff, and disabled users.
+- [x] `uv run` starts the dev server and the styled base layout renders on phone, tablet, and desktop widths
+- [x] Registration rejects mismatched passwords, weak passwords, and duplicate emails. On success the user is logged in.
+- [x] Login and logout work. Users with `is_active=False` cannot log in.
+- [x] `/admin/` redirects anonymous users to login, returns 403 for customers, and renders for staff
+- [x] Django's built-in admin is reachable only at `/django-admin/`
+- [x] The seed command creates 1 staff admin and 2 customers with documented demo passwords, and can be rerun safely
+- [x] Ruff passes. Access-control tests cover anonymous, customer, staff, and disabled users.
 
 ---
 

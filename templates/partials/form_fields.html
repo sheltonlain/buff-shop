@@ -1,0 +1,27 @@
+{% if form.errors %}
+  <div role="alert" class="alert alert-error mb-4">
+    <div>
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% empty %}<p>Please fix the highlighted fields below.</p>{% endfor %}
+      {% if form.password1 or form.password %}<p class="text-sm">For your security, please re-enter your password.</p>{% endif %}
+    </div>
+  </div>
+{% endif %}
+{% for field in form %}
+  <fieldset class="fieldset">
+    <label class="fieldset-legend" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+           class="input w-full {% if field.errors %}input-error{% endif %}"
+           {% if field.value and field.field.widget.input_type != 'password' %}value="{{ field.value }}"{% endif %}
+           {% if field.field.required %}required{% endif %}
+           {% if field.errors %}aria-invalid="true"{% endif %}
+           {% if field.field.widget.attrs.autocomplete %}autocomplete="{{ field.field.widget.attrs.autocomplete }}"{% endif %}
+           {% if field.field.widget.attrs.autofocus %}autofocus{% endif %}>
+    {% for error in field.errors %}<p class="text-sm text-error whitespace-normal">{{ error }}</p>{% endfor %}
+    {% if field.help_text %}
+      <div class="text-xs text-base-content/60 whitespace-normal [&_ul]:list-disc [&_ul]:pl-5">
+        {% if field.name == "password1" %}<p class="font-semibold">Password rules:</p>{% endif %}
+        {{ field.help_text|safe }}
+      </div>
+    {% endif %}
+  </fieldset>
+{% endfor %}

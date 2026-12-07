@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@source not "../.django_tailwind_cli/daisyui{,*}.mjs";
+@plugin "../.django_tailwind_cli/daisyui.mjs" {
+  themes: buff --default;
+}
+
+/* Buff Shop theme: maroon and gold. */
+@plugin "../.django_tailwind_cli/daisyui-theme.mjs" {
+  name: "buff";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f3f1;
+  --color-base-300: #e7e1dd;
+  --color-base-content: #2a1a1d;
+  --color-primary: #6d1027;
+  --color-primary-content: #ffffff;
+  --color-secondary: #c99a2e;
+  --color-secondary-content: #2a1a1d;
+  --color-accent: #4b5563;
+  --color-accent-content: #ffffff;
+  --color-neutral: #2a1a1d;
+  --color-neutral-content: #f6f3f1;
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-content: #1f1300;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+  --radius-box: 0.75rem;
+  --radius-field: 0.5rem;
+}

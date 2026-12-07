@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Buff Shop{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Admin dashboard</h1>
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <p>Welcome, {{ user.get_full_name|default:user.username }}. Store management tools will appear here.</p>
+  </div>
+</div>
+{% endblock %}
