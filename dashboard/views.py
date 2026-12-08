@@ -54,6 +54,15 @@ class DashboardHomeView(StaffRequiredMixin, TemplateView):
         )
 
 
+class ReminderBarView(StaffRequiredMixin, TemplateView):
+    """The reminder bar alone, which every dashboard page polls to refresh itself."""
+
+    template_name = "dashboard/partials/reminder_bar.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**analytics.reminder_counts(), **kwargs)
+
+
 def safe_next(request, fallback):
     """The `next` URL (POSTed, else in the query string) if it stays on this site.
 

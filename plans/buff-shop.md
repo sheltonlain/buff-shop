@@ -232,9 +232,9 @@ A reminder bar is included on every dashboard page. It shows the count of orders
 
 ### Acceptance criteria
 
-- [ ] The bar appears on every `/admin/` page with correct counts and links
-- [ ] The partial endpoint is staff-only and is polled every ~30s
-- [ ] Moving an order to Preparing or restocking a product updates the counts on the next poll
+- [x] The bar appears on every `/admin/` page with correct counts and links
+- [x] The partial endpoint is staff-only and is polled every ~30s
+- [x] Moving an order to Preparing or restocking a product updates the counts on the next poll
 
 ---
 

@@ -47,3 +47,15 @@ def low_stock_products():
         .select_related("category")
         .order_by("stock", "name")
     )
+
+
+def reminder_counts():
+    """Outstanding work for the admin reminder bar.
+
+    "New" orders are those still Placed, so a reminder clears as soon as staff start
+    preparing the order or restock the product; nothing per-user is stored.
+    """
+    return {
+        "placed_orders": Order.objects.filter(status=Order.Status.PLACED).count(),
+        "low_stock": low_stock_products().count(),
+    }

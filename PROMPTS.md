@@ -30,6 +30,51 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 11: admin reminder bar
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 11`
+2. `yes`: approved the three TDD behaviours (reminder counts include only
+   outstanding work; the bar endpoint is staff-only and shows handled work
+   cleared on the next poll; every `/admin/` page includes the polling bar).
+3. `yes`: approved the RED reminder-counts test.
+4. `yes`: agreed the counts code implements the behaviour.
+5. `yes`: approved the RED endpoint test, including the change to
+   `StaffRequiredMixin` for HTMX requests from logged-out users.
+6. `yes`: agreed the endpoint code implements the behaviour.
+7. `Yes`: approved the RED every-page test.
+8. `yes, manual verification passed`
+9. `Are these necessary for CLAUDE.md?`: questioned the two suggested
+   CLAUDE.md additions.
+10. `yes, go ahead`: agreed to leave CLAUDE.md unchanged, and to update this
+    log, commit and push.
+
+### Summary
+- **Outcome:** Built Phase 11. `dashboard/analytics.py` has
+  `reminder_counts()` (orders still Placed, and the count of
+  `low_stock_products()`). A staff-only endpoint, `dashboard:reminders` at
+  `/admin/reminders/`, renders `dashboard/partials/reminder_bar.html`, which
+  replaces itself every 30s through HTMX. A new `{% reminder_bar %}` inclusion
+  tag in `dashboard/base.html` renders it filled in on every dashboard page.
+  It links to the Placed order list and to the overview's `#low-stock` card,
+  and becomes a grey "All caught up" line when both counts are zero.
+  `StaffRequiredMixin` now answers HTMX requests from logged-out users with an
+  `HX-Redirect` to login (back to the page being viewed), so an expired
+  session's poll doesn't put the login page inside the bar. Tests: 3 in
+  `dashboard/tests/test_reminders.py`; 206 in total, all passing, Ruff clean.
+- **Deviations:** None from the plan. Claude suggested two CLAUDE.md
+  additions; the user asked whether they were necessary, Claude agreed they
+  were not (the code and the existing mixin rule already cover them), and
+  CLAUDE.md was left unchanged.
+- **Sideways:** The second test first failed with a KeyError instead of an
+  assertion; Claude changed it to read the header with `.get()` before asking
+  for approval. During the session Claude reported 134 total tests (and 86
+  dashboard tests), guessed from the rows of dots in pytest's quiet output;
+  the real total is 206, all passing. The error was caught before the commit,
+  when Claude read pytest's summary line.
+
+---
+
 ## 2026-12-07 — Phase 10: analytics home
 
 ### Prompts

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load dashboard_tags %}
 {% block content %}
 {% with section=request.resolver_match.url_name %}
 <nav class="mb-6 overflow-x-auto" aria-label="Dashboard sections">
@@ -12,5 +13,6 @@
   </div>
 </nav>
 {% endwith %}
+{% reminder_bar %}
 {% block dashboard_content %}{% endblock %}
 {% endblock %}
