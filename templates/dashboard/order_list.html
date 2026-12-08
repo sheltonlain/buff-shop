@@ -1,4 +1,5 @@
 {% extends "dashboard/base.html" %}
+{% load dashboard_tags %}
 {% block title %}Orders · Dashboard · Buff Shop{% endblock %}
 {% block dashboard_content %}
 <div class="mb-4">
@@ -10,7 +11,7 @@
 <div class="mb-4 overflow-x-auto">
   <div role="tablist" class="tabs tabs-border w-max" aria-label="Filter orders by status">
     {% for key, label in filters %}
-      <a role="tab" href="?status={{ key }}{% if back_url %}&amp;next={{ back_url|urlencode }}{% endif %}" class="tab whitespace-nowrap {% if key == status %}tab-active{% endif %}">{{ label }}</a>
+      <a role="tab" href="?status={{ key }}{% if back_url %}&amp;next={{ back_url|urlencode }}{% endif %}" class="tab whitespace-nowrap {% if key == status %}tab-active{% endif %}" data-keep-scroll>{{ label }}</a>
     {% endfor %}
   </div>
 </div>
@@ -20,15 +21,19 @@
   <ul class="space-y-3 md:hidden">
     {% for order in orders %}
       <li>
-        <a href="{% url 'dashboard:order_detail' order.pk %}" class="card bg-base-100 shadow hover:shadow-md">
-          <div class="card-body gap-1 p-4">
+        <a href="{% url 'dashboard:order_detail' order.pk %}"
+           class="card bg-base-100 shadow hover:shadow-md {% if order.status == 'placed' %}border-l-4 border-info{% endif %}">
+          <div class="card-body gap-2 p-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold">{{ order.number }}</span>
+              <span class="font-mono font-semibold">{{ order.number }}</span>
               {% include "orders/partials/status_badge.html" %}
             </div>
-            <p class="text-sm">{{ order.customer.get_full_name|default:order.customer.username }}</p>
+            <div class="flex items-center gap-2">
+              {% include "dashboard/partials/avatar.html" with person=order.customer %}
+              <p class="text-sm">{{ order.customer.get_full_name|default:order.customer.username }}</p>
+            </div>
             <div class="flex items-center justify-between text-sm text-base-content/70">
-              <span>{{ order.created_at|date:"M j, Y g:i A" }}</span>
+              <span>{{ order.created_at|recent_time }} &middot; {{ order.item_count|default:0 }} item{{ order.item_count|default:0|pluralize }}</span>
               <span class="font-semibold text-base-content">${{ order.total }}</span>
             </div>
           </div>
@@ -37,21 +42,32 @@
     {% endfor %}
   </ul>
 
-  {# Tablet / desktop: table #}
-  <div class="hidden overflow-x-auto rounded-box bg-base-100 shadow md:block">
-    <table class="table">
+  {# Tablet / desktop: table. The order number's link stretches over its row, so the whole row opens it. #}
+  <div class="dash-table-card hidden md:block">
+    <table class="table dash-table">
       <thead>
-        <tr><th>Order</th><th>Customer</th><th>Placed</th><th>Status</th><th class="text-right">Total</th><th></th></tr>
+        <tr><th>Order</th><th>Customer</th><th>Placed</th><th>Status</th><th class="text-right">Total</th><th><span class="sr-only">Open</span></th></tr>
       </thead>
       <tbody>
         {% for order in orders %}
-          <tr class="hover">
-            <td class="font-semibold">{{ order.number }}</td>
-            <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
-            <td>{{ order.created_at|date:"M j, Y g:i A" }}</td>
+          <tr class="relative cursor-pointer">
+            <td {% if order.status == 'placed' %}class="shadow-[inset_4px_0_0_var(--color-info)]"{% endif %}>
+              <a href="{% url 'dashboard:order_detail' order.pk %}" class="font-mono font-semibold after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-box focus-visible:after:outline-2 focus-visible:after:outline-primary">{{ order.number }}</a>
+              <p class="text-xs text-base-content/60">{{ order.item_count|default:0 }} item{{ order.item_count|default:0|pluralize }}</p>
+            </td>
+            <td>
+              <div class="flex items-center gap-3">
+                {% include "dashboard/partials/avatar.html" with person=order.customer %}
+                <div class="min-w-0">
+                  <p class="font-medium">{{ order.customer.get_full_name|default:order.customer.username }}</p>
+                  {% if order.customer.get_full_name %}<p class="text-xs text-base-content/60">{{ order.customer.username }}</p>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td><time datetime="{{ order.created_at|date:'c' }}" title="{{ order.created_at|date:'M j, Y g:i A' }}">{{ order.created_at|recent_time }}</time></td>
             <td>{% include "orders/partials/status_badge.html" %}</td>
-            <td class="text-right">${{ order.total }}</td>
-            <td class="text-right"><a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm btn-outline">Open</a></td>
+            <td class="text-right font-semibold">${{ order.total }}</td>
+            <td class="w-8 text-base-content/40">{% include "partials/icon.html" with name="arrow-right" %}</td>
           </tr>
         {% endfor %}
       </tbody>

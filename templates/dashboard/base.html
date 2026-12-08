@@ -1,18 +1,65 @@
 {% extends "base.html" %}
 {% load dashboard_tags %}
+{# Messages float in the corner: dashboard buttons keep the scroll position, so a banner at #}
+{# the top of the page would go unseen and push the content down. Success notes fade out. #}
+{% block messages %}
+<div id="dashboard-toasts" class="toast toast-top toast-end z-50 w-full max-w-sm whitespace-normal">
+  {% include "partials/messages.html" with exclude_tag=inline_message_tag %}
+</div>
+{% endblock %}
 {% block content %}
+{% reminder_counts as counts %}
 {% with section=request.resolver_match.url_name %}
-<nav class="mb-6 overflow-x-auto" aria-label="Dashboard sections">
-  <div role="tablist" class="tabs tabs-box w-max min-w-full bg-base-100 shadow-sm">
-    <a role="tab" href="{% url 'dashboard:home' %}" class="tab {% if section == 'home' %}tab-active{% endif %}">Overview</a>
-    <a role="tab" href="{% url 'dashboard:product_list' %}" class="tab {% if 'product' in section %}tab-active{% endif %}">Products</a>
-    <a role="tab" href="{% url 'dashboard:category_list' %}" class="tab {% if 'category' in section %}tab-active{% endif %}">Categories</a>
-    <a role="tab" href="{% url 'dashboard:order_list' %}" class="tab {% if 'order' in section %}tab-active{% endif %}">Orders</a>
-    <a role="tab" href="{% url 'dashboard:user_list' %}" class="tab {% if 'user' in section %}tab-active{% endif %}">Users</a>
-    <a role="tab" href="{% url 'dashboard:pickup' %}" class="tab {% if section == 'pickup' %}tab-active{% endif %}">Verify pickup</a>
+<p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+  <span class="badge badge-secondary badge-sm gap-1 font-semibold">{% include "partials/icon.html" with name="shield" size="h-3.5 w-3.5" %}Staff</span>
+  Store dashboard
+</p>
+<nav class="mb-4 flex flex-wrap items-center gap-2" aria-label="Dashboard sections">
+  {# Active tab: maroon pill. Full class names are spelled out for Tailwind's scanner. #}
+  <div class="min-w-0 flex-1 overflow-x-auto">
+    <div role="tablist" class="tabs tabs-box w-max min-w-full flex-nowrap bg-base-100 shadow-sm">
+      <a role="tab" href="{% url 'dashboard:home' %}" class="tab gap-1.5 whitespace-nowrap {% if section == 'home' %}tab-active [--tab-bg:var(--color-primary)] text-primary-content{% endif %}">{% include "partials/icon.html" with name="home" %}Overview</a>
+      <a role="tab" href="{% url 'dashboard:product_list' %}" class="tab gap-1.5 whitespace-nowrap {% if 'product' in section %}tab-active [--tab-bg:var(--color-primary)] text-primary-content{% endif %}">{% include "partials/icon.html" with name="tag" %}Products {% include "dashboard/partials/nav_badge.html" with key="low" count=counts.low_stock %}</a>
+      <a role="tab" href="{% url 'dashboard:category_list' %}" class="tab gap-1.5 whitespace-nowrap {% if 'category' in section %}tab-active [--tab-bg:var(--color-primary)] text-primary-content{% endif %}">{% include "partials/icon.html" with name="folder" %}Categories</a>
+      <a role="tab" href="{% url 'dashboard:order_list' %}" class="tab gap-1.5 whitespace-nowrap {% if 'order' in section %}tab-active [--tab-bg:var(--color-primary)] text-primary-content{% endif %}">{% include "partials/icon.html" with name="orders" %}Orders {% include "dashboard/partials/nav_badge.html" with key="placed" count=counts.placed_orders %}</a>
+      <a role="tab" href="{% url 'dashboard:user_list' %}" class="tab gap-1.5 whitespace-nowrap {% if 'user' in section %}tab-active [--tab-bg:var(--color-primary)] text-primary-content{% endif %}">{% include "partials/icon.html" with name="users" %}Users</a>
+    </div>
   </div>
+  {# The counter tablet's main job, so it stands apart from the tabs. #}
+  <a href="{% url 'dashboard:pickup' %}" class="btn btn-secondary gap-2 shadow-sm {% if section == 'pickup' %}ring-2 ring-primary ring-offset-2 ring-offset-base-200{% endif %}">
+    {% include "partials/icon.html" with name="qr" size="h-5 w-5" %}Verify pickup
+  </a>
 </nav>
 {% endwith %}
-{% reminder_bar %}
+{% include "dashboard/partials/reminder_bar.html" with placed_orders=counts.placed_orders low_stock=counts.low_stock %}
 {% block dashboard_content %}{% endblock %}
+<script>
+  // No jumping to the top: dashboard forms (archive, advance, delete...) and links marked
+  // data-keep-scroll (list filters) return to the same scroll position when they land back
+  // on the page they came from. Redirects to an anchor (#user-5, #low-stock) scroll there
+  // instead, and forms that lead elsewhere (Save on an edit page) start at the top as usual.
+  (() => {
+    const key = "dashboard-keep-scroll";
+    const remember = () =>
+      sessionStorage.setItem(key, JSON.stringify({ path: location.pathname, y: scrollY }));
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    sessionStorage.removeItem(key);
+    if (saved && saved.path === location.pathname && !location.hash) {
+      addEventListener("DOMContentLoaded", () => scrollTo(0, saved.y));
+    }
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-keep-scroll]");
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      remember();
+    });
+    // After confirm() handlers: a cancelled "Delete?" never submits, so nothing is saved.
+    document.addEventListener("submit", (event) => {
+      if (!event.defaultPrevented) remember();
+    });
+    // Success notes fade out on their own; errors stay until dismissed.
+    setTimeout(() => {
+      document.querySelectorAll("#dashboard-toasts .alert-success").forEach((note) => note.remove());
+    }, 5000);
+  })();
+</script>
 {% endblock %}

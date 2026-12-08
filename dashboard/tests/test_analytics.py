@@ -5,7 +5,13 @@ from django.urls import reverse
 
 from catalog.factories import ProductFactory
 from catalog.models import LOW_STOCK_THRESHOLD
-from dashboard.analytics import low_stock_products, top_sellers, total_orders, total_revenue
+from dashboard.analytics import (
+    low_stock_products,
+    open_order_pipeline,
+    top_sellers,
+    total_orders,
+    total_revenue,
+)
 from orders.factories import OrderFactory, OrderItemFactory
 from orders.models import Order
 
@@ -43,7 +49,9 @@ def test_top_sellers_ranks_top_five_by_quantity_from_non_cancelled_orders():
     sell(cancelled_only, 50, status=Status.CANCELLED)
     sell(hoodie, 50, status=Status.CANCELLED)  # must not count toward the hoodie
 
-    ranking = [(row["name"], row["quantity_sold"]) for row in top_sellers()]
+    rows = top_sellers()
+    ranking = [(row["name"], row["quantity_sold"]) for row in rows]
+    assert rows[0]["product"] == hoodie  # the live product rides along for its photo
 
     assert ranking == [
         ("Buff Hoodie", 7),
@@ -127,3 +135,26 @@ def test_dashboard_home_shows_analytics(client, staff):
     assert "Only 2 left!" in html
     assert reverse("dashboard:product_edit", args=[low.pk]) in html
     assert "Archived Mug" not in html
+
+
+@pytest.mark.django_db
+def test_open_order_pipeline_counts_each_open_step_in_workflow_order():
+    for status in Status.values:
+        OrderFactory(status=status)
+    OrderFactory(status=Status.PLACED)
+
+    pipeline = [(row["status"], row["label"], row["count"]) for row in open_order_pipeline()]
+
+    assert pipeline == [
+        ("placed", "Placed", 2),
+        ("preparing", "Preparing", 1),
+        ("ready", "Ready for Pick Up", 1),
+    ]
+
+
+@pytest.mark.django_db
+def test_open_order_pipeline_shows_zeros_with_no_open_orders():
+    OrderFactory(status=Status.PICKED_UP)
+    OrderFactory(status=Status.CANCELLED)
+
+    assert [row["count"] for row in open_order_pipeline()] == [0, 0, 0]

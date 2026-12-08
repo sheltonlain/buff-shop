@@ -1,7 +1,7 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import Count, Exists, OuterRef, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -46,6 +46,7 @@ class DashboardHomeView(StaffRequiredMixin, TemplateView):
         return super().get_context_data(
             revenue=analytics.total_revenue(),
             order_count=analytics.total_orders(),
+            pipeline=analytics.open_order_pipeline(),
             top_sellers=analytics.top_sellers(),
             low_stock=analytics.low_stock_products(),
             low_stock_threshold=LOW_STOCK_THRESHOLD,
@@ -55,9 +56,12 @@ class DashboardHomeView(StaffRequiredMixin, TemplateView):
 
 
 class ReminderBarView(StaffRequiredMixin, TemplateView):
-    """The reminder bar alone, which every dashboard page polls to refresh itself."""
+    """The reminder bar, which every dashboard page polls to refresh itself.
 
-    template_name = "dashboard/partials/reminder_bar.html"
+    The response also carries out-of-band copies of the nav badges, so they stay current.
+    """
+
+    template_name = "dashboard/partials/reminder_poll.html"
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(**analytics.reminder_counts(), **kwargs)
@@ -275,7 +279,9 @@ class OrderListView(StaffRequiredMixin, ListView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        orders = Order.objects.select_related("customer")
+        orders = Order.objects.select_related("customer").annotate(
+            item_count=Sum("items__quantity")
+        )
         if self.status != "all":
             orders = orders.filter(status=self.status)
         return orders

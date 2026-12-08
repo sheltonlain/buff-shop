@@ -1,21 +1,28 @@
 {% comment %}
-Admin reminder bar: orders still Placed and low-stock products. It replaces itself with a
-fresh copy from dashboard:reminders about every 30 seconds, so a tablet left on one page
-still shows new work. Needs placed_orders and low_stock in the context.
+Admin reminder bar: orders still Placed and low-stock products, as small clickable chips.
+It replaces itself with a fresh copy from dashboard:reminders about every 30 seconds, so a
+tablet left on one page still shows new work. Needs placed_orders and low_stock.
 {% endcomment %}
-<div id="reminder-bar" class="mb-4" role="status" aria-live="polite"
+<div id="reminder-bar" class="mb-6 flex flex-wrap items-center gap-2" role="status" aria-live="polite"
      hx-get="{% url 'dashboard:reminders' %}" hx-trigger="every 30s" hx-swap="outerHTML">
   {% if placed_orders or low_stock %}
-    <div class="alert alert-warning flex flex-wrap gap-x-6 gap-y-2">
-      <span class="font-semibold">Needs attention:</span>
-      <a href="{% url 'dashboard:order_list' %}?status=placed" class="link font-medium {% if not placed_orders %}opacity-60{% endif %}">
-        <span data-testid="placed-count">{{ placed_orders }}</span> new order{{ placed_orders|pluralize }} waiting
+    <span class="text-sm font-semibold text-base-content/70">Needs attention:</span>
+    {% if placed_orders %}
+      <a href="{% url 'dashboard:order_list' %}?status=placed" class="btn btn-sm btn-soft btn-info gap-1.5 rounded-full">
+        {% include "partials/icon.html" with name="inbox" %}
+        <span><span data-testid="placed-count">{{ placed_orders }}</span> new order{{ placed_orders|pluralize }} waiting</span>
       </a>
-      <a href="{% url 'dashboard:home' %}#low-stock" class="link font-medium {% if not low_stock %}opacity-60{% endif %}">
-        <span data-testid="low-stock-count">{{ low_stock }}</span> product{{ low_stock|pluralize }} low on stock
+    {% endif %}
+    {% if low_stock %}
+      <a href="{% url 'dashboard:home' %}#low-stock" class="btn btn-sm btn-soft btn-warning gap-1.5 rounded-full">
+        {% include "partials/icon.html" with name="alert" %}
+        <span><span data-testid="low-stock-count">{{ low_stock }}</span> product{{ low_stock|pluralize }} low on stock</span>
       </a>
-    </div>
+    {% endif %}
   {% else %}
-    <p class="text-sm text-base-content/60 px-1">All caught up: no new orders and nothing low on stock.</p>
+    <span class="inline-flex items-center gap-1.5 px-1 text-sm text-success">
+      {% include "partials/icon.html" with name="check" %}
+      All caught up: no new orders and nothing low on stock.
+    </span>
   {% endif %}
 </div>

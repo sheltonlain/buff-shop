@@ -6,7 +6,8 @@ from django.urls import reverse
 from catalog.factories import ProductFactory
 from catalog.models import Product
 from catalog.services import StockError, set_product_stock
-from orders.factories import OrderItemFactory
+from orders.factories import OrderFactory, OrderItemFactory
+from orders.models import Order
 
 HOME = reverse("dashboard:home")
 
@@ -206,3 +207,18 @@ def test_order_list_opened_directly_has_no_back_button(client, staff):
         assert "&larr;" not in html
         assert "evil.example" not in html
         assert 'href="?status=placed"' in html
+
+
+@pytest.mark.django_db
+def test_overview_pipeline_links_each_open_step_to_its_filtered_order_list(client, staff):
+    OrderFactory(status=Order.Status.PLACED)
+    OrderFactory(status=Order.Status.READY)
+    client.force_login(staff)
+
+    response = client.get(HOME)
+    html = response.content.decode()
+
+    assert [row["count"] for row in response.context["pipeline"]] == [1, 0, 1]
+    orders_url = reverse("dashboard:order_list")
+    for status in ("placed", "preparing", "ready"):
+        assert f'href="{orders_url}?status={status}&amp;next=/admin/"' in html

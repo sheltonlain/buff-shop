@@ -1,0 +1,2 @@
+{# Initials circle for an account, decorative. Needs `person`; staff get a gold one. #}
+<span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold {% if person.is_staff %}bg-secondary/25 text-base-content{% else %}bg-primary/10 text-primary{% endif %}" aria-hidden="true">{% if person.first_name %}{{ person.first_name|first|upper }}{{ person.last_name|first|upper }}{% else %}{{ person.username|first|upper }}{% endif %}</span>

@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from django.db.models import OuterRef, Subquery, Sum
+from django.db.models import Count, OuterRef, Subquery, Sum
 
 from catalog.models import LOW_STOCK_THRESHOLD, Product
 from orders.models import Order, OrderItem
@@ -26,18 +26,42 @@ def total_orders():
 def top_sellers(limit=5):
     """Best-selling products by quantity sold in non-cancelled orders, highest first.
 
-    Each row is a dict of product_id, name, and quantity_sold. The name is the snapshot
-    from the product's most recent sale, so archived or renamed products still read
-    as customers bought them.
+    Each row is a dict of product_id, name, quantity_sold, and product (the live
+    Product, for its photo). The name is the snapshot from the product's most recent
+    sale, so archived or renamed products still read as customers bought them.
     """
     sold = OrderItem.objects.exclude(order__status=Order.Status.CANCELLED)
     latest_name = sold.filter(product=OuterRef("product")).order_by("-pk").values("product_name")
-    return list(
+    rows = list(
         sold.values("product_id")
         .annotate(quantity_sold=Sum("quantity"), name=Subquery(latest_name[:1]))
         .order_by("-quantity_sold", "name")
         .values("product_id", "name", "quantity_sold")[:limit]
     )
+    products = Product.objects.in_bulk([row["product_id"] for row in rows])
+    for row in rows:
+        row["product"] = products[row["product_id"]]
+    return rows
+
+
+# Open statuses in workflow order, for the overview's pipeline.
+OPEN_STATUSES = [Order.Status.PLACED, Order.Status.PREPARING, Order.Status.READY]
+
+
+def open_order_pipeline():
+    """Orders waiting at each open step, in workflow order, zeros included.
+
+    Each row is a dict of status (the value), label, and count.
+    """
+    counts = dict(
+        Order.objects.filter(status__in=OPEN_STATUSES)
+        .values_list("status")
+        .annotate(count=Count("pk"))
+    )
+    return [
+        {"status": status.value, "label": status.label, "count": counts.get(status, 0)}
+        for status in OPEN_STATUSES
+    ]
 
 
 def low_stock_products():

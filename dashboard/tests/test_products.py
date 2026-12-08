@@ -145,7 +145,7 @@ def test_product_list_filters_by_active_or_archived(client, staff):
 
 
 @pytest.mark.django_db
-def test_delete_button_offered_only_for_never_ordered_products(client, staff):
+def test_delete_button_works_only_for_never_ordered_products(client, staff):
     never_ordered = ProductFactory()
     ordered = OrderItemFactory().product
     client.force_login(staff)
@@ -154,6 +154,9 @@ def test_delete_button_offered_only_for_never_ordered_products(client, staff):
 
     assert reverse("dashboard:product_delete", args=[never_ordered.pk]) in content
     assert reverse("dashboard:product_delete", args=[ordered.pk]) not in content
+    # Ordered products get a disabled Delete instead, so every row has the same buttons.
+    # Each product appears twice: phone card and desktop row.
+    assert content.count('data-tip="Already ordered, so archive it instead"') == 2
 
 
 @pytest.mark.django_db
@@ -167,3 +170,33 @@ def test_product_actions_return_to_the_filtered_list_but_never_off_site(client, 
 
     response = client.post(archive_url, {"next": "https://evil.example/"})
     assert response.url == reverse("dashboard:product_list")
+
+
+@pytest.mark.django_db
+def test_product_filters_keep_the_scroll_position(client, staff):
+    client.force_login(staff)
+
+    html = client.get(reverse("dashboard:product_list")).content.decode()
+
+    for key in ("active", "archived", "all"):
+        assert f'href="?status={key}" class="tab' in html
+    assert html.count("data-keep-scroll>") == 3
+
+
+@pytest.mark.django_db
+def test_archiving_returns_to_the_same_list_with_its_message_in_a_corner_toast(client, staff):
+    product = ProductFactory(name="Buff Hoodie")
+    client.force_login(staff)
+    list_url = f"{reverse('dashboard:product_list')}?status=all"
+
+    response = client.post(
+        reverse("dashboard:product_archive", args=[product.pk]), {"next": list_url}, follow=True
+    )
+
+    # Same page it was clicked on, so the keep-scroll script restores the position...
+    assert response.redirect_chain[-1][0] == list_url
+    html = response.content.decode()
+    assert "dashboard-keep-scroll" in html
+    # ...and the confirmation floats in view instead of sitting at the top of the page.
+    toasts = html.split('id="dashboard-toasts"', 1)[1].split("</main>", 1)[0]
+    assert "Buff Hoodie" in toasts.split('role="tablist"', 1)[0]

@@ -18,5 +18,10 @@
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
       <button type="submit" class="btn btn-sm btn-ghost text-error">Delete</button>
     </form>
+  {% else %}
+    {# Shown disabled, not left out, so every row has the same buttons (as on Categories). #}
+    <span class="tooltip tooltip-left" data-tip="Already ordered, so archive it instead">
+      <button type="button" class="btn btn-sm btn-ghost" disabled>Delete</button>
+    </span>
   {% endif %}
 </div>

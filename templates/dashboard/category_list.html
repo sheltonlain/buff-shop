@@ -10,12 +10,12 @@
 </div>
 
 {% if categories %}
-<div class="overflow-x-auto rounded-box bg-base-100 shadow">
-  <table class="table">
-    <thead><tr><th>Name</th><th class="text-right">Products</th><th></th></tr></thead>
+<div class="dash-table-card">
+  <table class="table dash-table">
+    <thead><tr><th>Name</th><th class="text-right">Products</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
       {% for category in categories %}
-        <tr class="hover">
+        <tr>
           <td class="font-semibold">{{ category.name }}</td>
           <td class="text-right">{{ category.product_count }}</td>
           <td>

@@ -1,0 +1,10 @@
+{# Stock count coloured by Product.availability, with a soft badge only when low or out. #}
+{# Archived products are hidden from customers, so they show the bare count. Full class names for Tailwind. #}
+{% with level=product.availability.level %}
+<span class="inline-flex flex-wrap items-center gap-2">
+  <span class="font-semibold {% if product.is_active and level == 'out' %}text-error{% elif product.is_active and level == 'low' %}text-warning{% endif %}">{{ product.stock }}</span>
+  {% if product.is_active and level != 'in_stock' %}
+    <span class="badge badge-sm badge-soft {% if level == 'out' %}badge-error{% else %}badge-warning{% endif %} whitespace-nowrap">{{ product.availability.label }}</span>
+  {% endif %}
+</span>
+{% endwith %}

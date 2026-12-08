@@ -6,36 +6,79 @@
   <p class="text-base-content/70 text-sm">Welcome, {{ user.get_full_name|default:user.username }}. Revenue and best-sellers leave out cancelled orders. Open a product to see its details, or set its stock right here.</p>
 </div>
 
-<div class="stats stats-vertical sm:stats-horizontal w-full bg-base-100 shadow mb-6">
-  <div class="stat">
-    <div class="stat-title">Total revenue</div>
-    <div class="stat-value text-primary" data-testid="revenue">${{ revenue|floatformat:"2g" }}</div>
-    <div class="stat-desc">From non-cancelled orders</div>
+{# Headline figures #}
+<div class="mb-6 grid gap-4 sm:grid-cols-2">
+  <div class="card border-l-4 border-primary bg-base-100 shadow">
+    <div class="card-body flex-row items-center gap-4 p-5">
+      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">{% include "partials/icon.html" with name="banknotes" size="h-6 w-6" %}</span>
+      <div>
+        <p class="text-sm text-base-content/70">Total revenue</p>
+        <p class="font-display text-3xl font-bold text-primary" data-testid="revenue">${{ revenue|floatformat:"2g" }}</p>
+        <p class="text-xs text-base-content/60">From non-cancelled orders</p>
+      </div>
+    </div>
   </div>
-  <div class="stat">
-    <div class="stat-title">Total orders</div>
-    <div class="stat-value" data-testid="order-count">{{ order_count }}</div>
-    <div class="stat-desc"><a href="{% url 'dashboard:order_list' %}?next={{ request.path|urlencode }}" class="link">View all orders</a></div>
+  <div class="card border-l-4 border-secondary bg-base-100 shadow">
+    <div class="card-body flex-row items-center gap-4 p-5">
+      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-secondary/20 text-base-content">{% include "partials/icon.html" with name="orders" size="h-6 w-6" %}</span>
+      <div>
+        <p class="text-sm text-base-content/70">Total orders</p>
+        <p class="font-display text-3xl font-bold" data-testid="order-count">{{ order_count }}</p>
+        <p class="text-xs"><a href="{% url 'dashboard:order_list' %}?next={{ request.path|urlencode }}" class="link">View all orders</a></p>
+      </div>
+    </div>
   </div>
 </div>
+
+{# Open orders at each step, left to right in workflow order. Full class names are spelled out for Tailwind. #}
+<section class="mb-6" aria-labelledby="pipeline-heading">
+  <h2 id="pipeline-heading" class="mb-2 text-lg font-semibold">Open orders</h2>
+  <ol class="grid gap-3 sm:grid-cols-3">
+    {% for step in pipeline %}
+      <li class="relative">
+        <a href="{% url 'dashboard:order_list' %}?status={{ step.status }}&amp;next={{ request.path|urlencode }}"
+           class="card h-full bg-base-100 shadow transition hover:-translate-y-0.5 hover:shadow-md {% if not step.count %}opacity-70{% endif %}"
+           data-testid="pipeline-{{ step.status }}">
+          <div class="card-body flex-row items-center gap-3 p-4">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full {% if step.status == 'placed' %}bg-info/15 text-info{% elif step.status == 'preparing' %}bg-warning/15 text-warning{% else %}bg-success/15 text-success{% endif %}">
+              {% if step.status == 'placed' %}{% include "partials/icon.html" with name="inbox" size="h-5 w-5" %}{% elif step.status == 'preparing' %}{% include "partials/icon.html" with name="box" size="h-5 w-5" %}{% else %}{% include "partials/icon.html" with name="cart" size="h-5 w-5" %}{% endif %}
+            </span>
+            <div class="min-w-0">
+              <p class="font-display text-2xl font-bold leading-tight">{{ step.count }}</p>
+              <p class="text-sm text-base-content/70">{{ step.label }}</p>
+            </div>
+          </div>
+        </a>
+        {% if not forloop.last %}
+          <span class="absolute top-1/2 -right-3 z-10 hidden -translate-y-1/2 rounded-full bg-base-200 p-0.5 text-base-content/40 sm:block" aria-hidden="true">{% include "partials/icon.html" with name="arrow-right" %}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
 
 <div class="grid gap-6 lg:grid-cols-2">
   <section class="card bg-base-100 shadow" aria-labelledby="top-sellers-heading">
     <div class="card-body">
       <h2 id="top-sellers-heading" class="card-title">Top 5 best-sellers</h2>
       {% if top_sellers %}
-        <table class="table">
-          <thead><tr><th>#</th><th>Product</th><th class="text-right">Sold</th></tr></thead>
-          <tbody>
-            {% for row in top_sellers %}
-              <tr>
-                <td>{{ forloop.counter }}</td>
-                <td><a href="{% url 'dashboard:product_edit' row.product_id %}?next={{ request.path|urlencode }}" class="link link-hover font-medium">{{ row.name }}</a></td>
-                <td class="text-right font-semibold">{{ row.quantity_sold }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        {% with most=top_sellers.0.quantity_sold %}
+        <ol class="divide-y divide-base-200">
+          {% for row in top_sellers %}
+            <li class="flex items-center gap-3 py-3">
+              <span class="w-5 shrink-0 text-center font-display font-bold {% if forloop.first %}text-secondary{% else %}text-base-content/50{% endif %}">{{ forloop.counter }}</span>
+              <div class="h-10 w-10 shrink-0 overflow-hidden rounded-lg">{% include "catalog/partials/product_image.html" with product=row.product %}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <a href="{% url 'dashboard:product_edit' row.product_id %}?next={{ request.path|urlencode }}" class="link link-hover truncate font-medium">{{ row.name }}</a>
+                  <span class="shrink-0 text-sm font-semibold">{{ row.quantity_sold }} sold</span>
+                </div>
+                <progress class="progress progress-secondary mt-1 h-1.5 w-full" value="{{ row.quantity_sold }}" max="{{ most }}" aria-hidden="true"></progress>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+        {% endwith %}
       {% else %}
         <p class="text-base-content/70">No sales yet.</p>
       {% endif %}
@@ -44,7 +87,7 @@
 
   <section id="low-stock" class="card bg-base-100 shadow scroll-mt-4" aria-labelledby="low-stock-heading">
     <div class="card-body">
-      <h2 id="low-stock-heading" class="card-title">Low stock <span class="text-sm font-normal text-base-content/70">(fewer than {{ low_stock_threshold }})</span></h2>
+      <h2 id="low-stock-heading" class="card-title">{% include "partials/icon.html" with name="alert" size="h-5 w-5" %}Low stock <span class="text-sm font-normal text-base-content/70">(fewer than {{ low_stock_threshold }})</span></h2>
       {# Stock feedback shows here, where the redirect lands, not at the top of the page. #}
       {% include "partials/messages.html" with only_tag=inline_message_tag %}
       {% if low_stock %}

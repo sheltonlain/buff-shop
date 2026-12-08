@@ -30,6 +30,73 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Admin dashboard polish: nav, overview, tables, stepper, no scroll jumps
+
+### Prompts
+1. `What UI changes can we make to the admin dashboard to make it look better?`
+2. `do 1, 2 and the order-detail stepper`
+3. `How can we make the products, categories, orders, and users tables look
+   better?`
+4. `Let's start with your rec`
+5. `When I click on the placed, preparing, etc in orders, do not jump to the
+   top of the page`
+6. `yes work on those too`: the same fix for the Products filters.
+7. `I don't like the edit, archive, delete row in products. It looks odd when
+   some rows have 2 buttons on the end and some rows have 3. How can we fix
+   this?`
+8. `1`: always show Delete, disabled when the product has been ordered.
+9. `when you click archive/unarchive make sure we don't jump to the top of the
+   page. No jumping to the top of the page when you click a button in the
+   admin dashboard`
+10. `Update Prompts then commit to main`
+
+### Summary
+- **Outcome:** Claude proposed five groups of dashboard improvements, then
+  four more for the list tables; the picked ones were built.
+  - The section tabs got icons and a maroon active tab. Orders shows a count
+    of new orders and Products a count of low-stock items. Both counts
+    refresh with the 30-second reminder poll (out-of-band swap,
+    `reminder_poll.html`).
+  - Verify pickup became a gold button apart from the tabs, and a gold
+    "Staff" label marks the dashboard.
+  - The reminder bar became small pill buttons, with a green "All caught up".
+  - The overview got stat cards with icons. A new "Open orders" row shows
+    Placed / Preparing / Ready counts (`analytics.open_order_pipeline`), each
+    linking to its filtered order list. Best-sellers got thumbnails and
+    sales bars.
+  - The staff order page reuses the customer progress tracker.
+  - The four list tables share one style (`dash-table` in
+    `styles/source.css`).
+  - Products got thumbnails, the category under the name, and stock coloured
+    by `Product.availability`; archived rows are faded.
+  - Orders got monospace numbers, item counts (sum of quantities), initials
+    avatars, "12 minutes ago" times (new `recent_time` filter;
+    `django.contrib.humanize` added), a blue edge on Placed rows, and
+    whole-row links.
+  - Users got initials avatars, with disabled accounts faded.
+  - Product rows always show Edit, Archive and Delete. Delete is disabled,
+    with a hover note, once a product has been ordered, as on Categories.
+  - Filters and every dashboard form now return to the same scroll position
+    (sessionStorage script in `dashboard/base.html`). Dashboard messages float
+    in a top-right toast so they stay visible; success toasts fade after 5s.
+  - 261 tests (10 new) and `ruff check` pass. The pages were checked by tests
+    and a CSS build only, not opened in a browser.
+- **Deviations:** I took Claude's recommended starting sets each time. On the
+  product buttons I chose the recommended option 1 (disabled Delete) over a
+  "⋯" menu or moving Delete to the edit page. No-jump uses plain JavaScript,
+  not HTMX, because CLAUDE.md limits HTMX to the cart and the reminder bar.
+  Keeping the scroll meant top-of-page messages would go unseen, so Claude
+  also moved dashboard messages into a toast, which I had not asked for.
+- **Sideways:**
+  - `uv run ruff format .` fails on PROMPTS.md: the previous entry's heading
+    has a non-UTF-8 dash byte. Old entries are never rewritten, so it was left
+    alone and Ruff was run on the Python folders instead.
+  - A template splice in the users list left a duplicate copy of the old page
+    body. The test suite caught it ("block appears more than once") and the
+    stale copy was removed.
+
+---
+
 ## 2026-12-07 � Account page with user details and password change
 
 ### Prompts

@@ -12,6 +12,9 @@
     {% include "orders/partials/status_badge.html" with size="badge-lg" %}
   </div>
 
+  {# Same tracker customers see: forward-only steps, or a notice for cancelled orders. #}
+  {% include "orders/partials/status_steps.html" %}
+
   <section class="card bg-base-100 shadow">
     <div class="card-body gap-1">
       <h2 class="card-title">Customer</h2>

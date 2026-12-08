@@ -87,3 +87,26 @@ def test_every_dashboard_page_shows_the_polling_reminder_bar(client, staff):
         assert '<span data-testid="low-stock-count">1</span> product low on stock' in content, url
         assert f'href="{reverse("dashboard:order_list")}?status=placed"' in content, url
         assert f'href="{reverse("dashboard:home")}#low-stock"' in content, url
+
+
+@pytest.mark.django_db
+def test_nav_badges_show_counts_and_the_poll_refreshes_them_out_of_band(client, staff):
+    client.force_login(staff)
+
+    # Nothing outstanding: the badges are still rendered, hidden, so a poll can fill them.
+    html = client.get(reverse("dashboard:home")).content.decode()
+    assert 'id="nav-badge-placed"' in html
+    assert 'id="nav-badge-low"' in html
+    assert "hidden" in html.split('id="nav-badge-placed"', 1)[1].split(">", 1)[0]
+
+    OrderFactory(status=Order.Status.PLACED)
+    OrderFactory(status=Order.Status.PLACED)
+    ProductFactory(stock=1)
+
+    html = client.get(reverse("dashboard:category_list")).content.decode()
+    assert '>2<span class="sr-only"> new orders</span>' in html
+    assert '>1<span class="sr-only"> low on stock</span>' in html
+
+    poll = client.get(REMINDERS, headers=HTMX_POLL).content.decode()
+    assert poll.count('hx-swap-oob="true"') == 2
+    assert '>2<span class="sr-only"> new orders</span>' in poll

@@ -115,3 +115,45 @@ def test_staff_can_walk_an_order_to_ready_then_cancel_it_restoring_stock(client,
     assert order.status == Status.CANCELLED
     assert Product.objects.get(pk=item.product_id).stock == 8
     assert "back in stock" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_staff_order_detail_shows_the_progress_tracker(client, staff):
+    client.force_login(staff)
+
+    order = OrderFactory(status=Status.PREPARING)
+    html = client.get(reverse("dashboard:order_detail", args=[order.pk])).content.decode()
+    assert 'aria-label="Order progress"' in html
+    assert 'aria-current="step">Preparing</li>' in html
+
+    order = OrderFactory(status=Status.CANCELLED)
+    html = client.get(reverse("dashboard:order_detail", args=[order.pk])).content.decode()
+    assert 'aria-label="Order progress"' not in html
+    assert "This order was cancelled." in html
+
+
+@pytest.mark.django_db
+def test_order_list_shows_item_counts_and_whole_row_links(client, staff):
+    order = OrderItemFactory(quantity=2).order
+    OrderItemFactory(order=order, quantity=1)
+    empty = OrderFactory()
+    client.force_login(staff)
+
+    response = client.get(reverse("dashboard:order_list"))
+
+    counts = {o.pk: o.item_count for o in response.context["orders"]}
+    assert counts == {order.pk: 3, empty.pk: None}  # units across lines, not lines
+    html = response.content.decode()
+    assert "3 items" in html
+    assert "0 items" in html
+    assert f'href="{reverse("dashboard:order_detail", args=[order.pk])}" class="font-mono' in html
+
+
+@pytest.mark.django_db
+def test_order_status_filters_keep_the_scroll_position(client, staff):
+    client.force_login(staff)
+
+    html = client.get(reverse("dashboard:order_list")).content.decode()
+
+    assert 'href="?status=placed" class="tab whitespace-nowrap " data-keep-scroll>' in html
+    assert "dashboard-keep-scroll" in html  # the script that restores the position

@@ -1,0 +1,4 @@
+{# What the reminder poll returns: a fresh bar, plus nav badges swapped in out of band. #}
+{% include "dashboard/partials/reminder_bar.html" %}
+{% include "dashboard/partials/nav_badge.html" with key="placed" count=placed_orders oob=True %}
+{% include "dashboard/partials/nav_badge.html" with key="low" count=low_stock oob=True %}

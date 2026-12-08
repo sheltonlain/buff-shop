@@ -1,0 +1,7 @@
+{% comment %}
+Count badge on a dashboard nav tab. Needs `key` (placed or low), `count`; `oob` marks the
+copy the reminder poll sends to replace it. Always rendered (hidden at zero) so the poll
+has something to swap. Full class names are spelled out for Tailwind's scanner.
+{% endcomment %}
+<span id="nav-badge-{{ key }}" {% if oob %}hx-swap-oob="true"{% endif %}
+      class="badge badge-sm {% if key == 'placed' %}badge-info{% else %}badge-warning{% endif %} {% if not count %}hidden{% endif %}">{{ count }}<span class="sr-only">{% if key == 'placed' %} new order{{ count|pluralize }}{% else %} low on stock{% endif %}</span></span>
