@@ -30,6 +30,59 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 6: admin products and categories
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 6`
+2. `yes, go ahead with those three`: approved the three TDD behaviours (only
+   never-ordered products can be deleted; only empty categories can be
+   deleted; archiving hides a product from the catalog but keeps receipts,
+   and un-archiving restores it).
+3. `yes`: approved the RED product-delete test.
+4. `Yes, proceed`: moved on to the category-delete behaviour.
+5. `go ahead`: approved the RED category-delete test.
+6. `yes, proceed`: moved on to the archive behaviour.
+7. `go ahead`: approved the RED archive test.
+8. `Yes`: proceeded with the rest of the phase.
+9. `manual checks all pass. One thing to note is that in a previous phase, I
+   changed the name of the INtroduction to Pschycology book to Introduction
+   to Pscyhc. Now both names appear in the catalog as separate objects. I
+   don't think this is the correct behavior`
+10. `How hard would it be to add SKUs?`
+11. `archive leftovers only`
+12. `Only add them if they are necessary and cannot be easily determined by
+    reading the codebase. Then proceed with the rest`
+
+### Summary
+- **Outcome:** Built Phase 6. Staff pages under `/admin/` for products
+  (Active / Archived / All filter, create and edit with image upload, price
+  and stock, POST-only Archive / Un-archive / Delete that return to the
+  filtered list via a same-site-only `next`) and categories (product counts,
+  create, rename with case-insensitive unique names, protected delete). A
+  shared `dashboard/base.html` adds section tabs; dashboard forms get DaisyUI
+  classes from `StyledFormMixin`. `catalog/services.py` gained
+  `delete_product`, `delete_category` (both turn the database's PROTECT
+  error into a refusal) and `set_product_active`. The seed adds an archived
+  "Buff Winter Scarf", and a rerun now archives any active product outside
+  the demo list. 127 tests pass and Ruff is clean. CLAUDE.md got one line
+  about the seed's archiving.
+- **Deviations:** I asked whether SKUs would be a better fix for the seed
+  problem; Claude laid out the cost and decisions and recommended against
+  them for now, and I chose its original suggestion (archive leftovers). Of
+  three proposed CLAUDE.md lines I kept only the one that can't be read off
+  the code. Claude noted, without fixing, that saving the edit form writes
+  stock as an absolute value and can overwrite a checkout made while the
+  page was open.
+- **Sideways:** During manual testing I found a duplicate product in the
+  catalog. The cause was an earlier phase: the seed matched demo products by
+  name, so reseeding after I renamed one created a second copy. Claude
+  confirmed it in the database, added a failing seed test, fixed the seed,
+  and reseeding archived the leftover. While writing this log, one of
+  Claude's shell commands hung waiting on input and had to be stopped; it
+  had not changed any file.
+
+---
+
 ## 2026-12-07 — Phase 5: order history, receipts, and QR code
 
 ### Prompts

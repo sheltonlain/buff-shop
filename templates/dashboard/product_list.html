@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Products · Dashboard · Buff Shop{% endblock %}
+{% block dashboard_content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-3xl font-bold">Products</h1>
+    <p class="text-base-content/70 text-sm">Archive a product to hide it from the catalog. Delete is offered only for products that have never been ordered.</p>
+  </div>
+  <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">Add product</a>
+</div>
+
+<div role="tablist" class="tabs tabs-border mb-4" aria-label="Filter products">
+  {% for key, label in filters %}
+    <a role="tab" href="?status={{ key }}" class="tab {% if key == status %}tab-active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if products %}
+  {# Phone: stacked cards #}
+  <ul class="space-y-3 md:hidden">
+    {% for product in products %}
+      <li class="card bg-base-100 shadow">
+        <div class="card-body gap-2 p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-semibold">{{ product.name }}</p>
+              <p class="text-sm text-base-content/70">{{ product.category }} &middot; ${{ product.price }}</p>
+            </div>
+            {% if product.is_active %}{% include "catalog/partials/availability_badge.html" %}{% else %}<span class="badge badge-neutral">Archived</span>{% endif %}
+          </div>
+          <p class="text-sm">Stock: <span class="font-semibold">{{ product.stock }}</span></p>
+          {% include "dashboard/partials/product_actions.html" %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {# Tablet / desktop: table #}
+  <div class="hidden overflow-x-auto rounded-box bg-base-100 shadow md:block">
+    <table class="table">
+      <thead>
+        <tr><th>Product</th><th>Category</th><th class="text-right">Price</th><th class="text-right">Stock</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr class="hover">
+            <td class="font-semibold">{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td class="text-right">${{ product.price }}</td>
+            <td class="text-right">{{ product.stock }}</td>
+            <td>{% if product.is_active %}{% include "catalog/partials/availability_badge.html" %}{% else %}<span class="badge badge-neutral">Archived</span>{% endif %}</td>
+            <td>{% include "dashboard/partials/product_actions.html" %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card bg-base-100 shadow"><div class="card-body items-center text-center"><p>No {% if status != 'all' %}{{ status }} {% endif %}products.</p></div></div>
+{% endif %}
+{% endblock %}

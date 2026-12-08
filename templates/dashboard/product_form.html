@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if object %}Edit {{ object.name }}{% else %}New product{% endif %} · Buff Shop{% endblock %}
+{% block dashboard_content %}
+<div class="mb-4">
+  <a href="{% url 'dashboard:product_list' %}" class="link link-hover text-sm">&larr; All products</a>
+  <h1 class="text-3xl font-bold">{% if object %}Edit {{ object.name }}{% else %}New product{% endif %}</h1>
+  {% if object and not object.is_active %}<span class="badge badge-neutral mt-2">Archived</span>{% endif %}
+</div>
+<div class="grid gap-6 md:grid-cols-3">
+  <form method="post" enctype="multipart/form-data" class="card bg-base-100 shadow md:col-span-2" novalidate>
+    <div class="card-body">
+      {% csrf_token %}
+      {% include "dashboard/form_card.html" %}
+      <div class="card-actions mt-4">
+        <button type="submit" class="btn btn-primary">{% if object %}Save changes{% else %}Add product{% endif %}</button>
+        <a href="{% url 'dashboard:product_list' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </div>
+  </form>
+  {% if object %}
+  <aside class="card bg-base-100 shadow h-fit">
+    <figure class="aspect-square">{% include "catalog/partials/product_image.html" with product=object %}</figure>
+    <div class="card-body p-4 text-sm">
+      <p>{% include "catalog/partials/availability_badge.html" with product=object %}</p>
+      {% if object.is_active %}<a href="{{ object.get_absolute_url }}" class="link">View in catalog</a>{% endif %}
+    </div>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

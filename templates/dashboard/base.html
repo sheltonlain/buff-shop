@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+{% with section=request.resolver_match.url_name %}
+<nav class="mb-6 overflow-x-auto" aria-label="Dashboard sections">
+  <div role="tablist" class="tabs tabs-box w-max min-w-full bg-base-100 shadow-sm">
+    <a role="tab" href="{% url 'dashboard:home' %}" class="tab {% if section == 'home' %}tab-active{% endif %}">Overview</a>
+    <a role="tab" href="{% url 'dashboard:product_list' %}" class="tab {% if 'product' in section %}tab-active{% endif %}">Products</a>
+    <a role="tab" href="{% url 'dashboard:category_list' %}" class="tab {% if 'category' in section %}tab-active{% endif %}">Categories</a>
+    <a role="tab" href="{% url 'dashboard:pickup' %}" class="tab {% if section == 'pickup' %}tab-active{% endif %}">Verify pickup</a>
+  </div>
+</nav>
+{% endwith %}
+{% block dashboard_content %}{% endblock %}
+{% endblock %}

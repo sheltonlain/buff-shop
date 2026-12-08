@@ -27,7 +27,7 @@ Python, Django, SQLite, uv, Tailwind + DaisyUI (django-tailwind-cli), HTMX (djan
 - **Customer order pages** use `CustomerOrderMixin` (`orders/views.py`): owner-only (others get 404) and it supplies `qr_svg`. The QR URL is built from the request host, so LAN demos need the LAN IP in `ALLOWED_HOSTS`.
 - **Products:** Archive with `is_active` instead of deleting. Hard delete only if never ordered (`PROTECT`). Categories with products cannot be deleted.
 - **Config:** `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` from `.env`; keep `.env.example` updated.
-- **Seed:** One rerunnable command, `dashboard/management/commands/seed.py`, built on the same factory_boy factories as the tests. Each phase extends it.
+- **Seed:** One rerunnable command, `dashboard/management/commands/seed.py`, built on the same factory_boy factories as the tests. Each phase extends it. It matches demo products by name, and a rerun archives every other active product (renamed demo items, staff-added items).
 - **Theme:** DaisyUI theme colours live in `styles/source.css`. Any colour the theme omits (e.g. `error`) silently renders unstyled.
 
 ## Out of scope

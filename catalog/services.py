@@ -1,6 +1,7 @@
 """Catalog business rules, kept out of views so they can be reused and unit tested."""
 
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import ProtectedError, Q
 
 from .models import Product
 
@@ -18,3 +19,40 @@ def search_products(query="", category=None):
     if category:
         products = products.filter(category=category)
     return products
+
+
+def delete_product(product):
+    """Permanently delete `product` if it has never been ordered.
+
+    Returns True if it was deleted. Returns False, leaving it untouched, if any order
+    item references it: the database PROTECTs order history, so archive it instead.
+    """
+    try:
+        with transaction.atomic():
+            product.delete()
+    except ProtectedError:
+        return False
+    return True
+
+
+def delete_category(category):
+    """Delete `category` if no product (active or archived) belongs to it.
+
+    Returns True if it was deleted, False if products still reference it.
+    """
+    try:
+        with transaction.atomic():
+            category.delete()
+    except ProtectedError:
+        return False
+    return True
+
+
+def set_product_active(product, active):
+    """Archive (active=False) or un-archive (active=True) `product`.
+
+    Archived products are hidden from the catalog and rejected at checkout, while
+    their order history and receipts stay intact.
+    """
+    product.is_active = active
+    product.save(update_fields=["is_active", "updated_at"])

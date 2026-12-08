@@ -56,6 +56,12 @@ DEMO_PRODUCTS = {
             0,  # out of stock
             "Adjustable maroon cap with an embroidered gold Buff logo.",
         ),
+        (
+            "Buff Winter Scarf",
+            "22.00",
+            6,
+            "Seasonal knit scarf in maroon and gold. Archived until winter.",
+        ),
     ],
     "Devices": [
         (
@@ -72,6 +78,10 @@ DEMO_PRODUCTS = {
         ),
     ],
 }
+
+
+# Seasonal stock, archived to demo the dashboard's archived filter and un-archive action.
+ARCHIVED_PRODUCTS = {"Buff Winter Scarf"}
 
 
 DEMO_CARTS = {
@@ -119,6 +129,10 @@ class Command(BaseCommand):
             user.save()
 
     def seed_catalog(self):
+        demo_names = [product[0] for products in DEMO_PRODUCTS.values() for product in products]
+        # Anything else active (a renamed demo product, or one staff added) is archived
+        # so the catalog matches the demo set. Archived, not deleted: it may have orders.
+        Product.objects.filter(is_active=True).exclude(name__in=demo_names).update(is_active=False)
         for category_name, products in DEMO_PRODUCTS.items():
             category = CategoryFactory(name=category_name)
             for name, price, stock, description in products:
@@ -129,7 +143,7 @@ class Command(BaseCommand):
                 product.price = Decimal(price)
                 product.stock = stock
                 product.description = description
-                product.is_active = True
+                product.is_active = name not in ARCHIVED_PRODUCTS
                 product.save()
 
     def seed_carts(self):

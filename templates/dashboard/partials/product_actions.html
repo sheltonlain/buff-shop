@@ -1,0 +1,22 @@
+{# Row actions for one product. Archive/restore/delete are POST forms. #}
+<div class="flex flex-wrap justify-end gap-1">
+  <a href="{% url 'dashboard:product_edit' product.pk %}" class="btn btn-sm btn-outline">Edit</a>
+  {% if product.is_active %}
+    <form method="post" action="{% url 'dashboard:product_archive' product.pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-sm btn-ghost">Archive</button>
+    </form>
+  {% else %}
+    <form method="post" action="{% url 'dashboard:product_restore' product.pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-sm btn-ghost">Un-archive</button>
+    </form>
+  {% endif %}
+  {% if not product.has_orders %}
+    <form method="post" action="{% url 'dashboard:product_delete' product.pk %}"
+          onsubmit="return confirm('Permanently delete {{ product.name|escapejs }}? This cannot be undone.');">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-sm btn-ghost text-error">Delete</button>
+    </form>
+  {% endif %}
+</div>

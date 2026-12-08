@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if object %}Rename category{% else %}New category{% endif %} · Buff Shop{% endblock %}
+{% block dashboard_content %}
+<div class="mb-4">
+  <a href="{% url 'dashboard:category_list' %}" class="link link-hover text-sm">&larr; All categories</a>
+  <h1 class="text-3xl font-bold">{% if object %}Rename {{ object.name }}{% else %}New category{% endif %}</h1>
+</div>
+<form method="post" class="card bg-base-100 shadow max-w-lg" novalidate>
+  <div class="card-body">
+    {% csrf_token %}
+    {% include "dashboard/form_card.html" %}
+    <div class="card-actions mt-4">
+      <button type="submit" class="btn btn-primary">{% if object %}Save name{% else %}Add category{% endif %}</button>
+      <a href="{% url 'dashboard:category_list' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -5,6 +5,7 @@ from django.contrib.auth import authenticate
 from django.core.management import call_command
 
 from accounts.models import User
+from catalog.factories import ProductFactory
 from catalog.models import LOW_STOCK_THRESHOLD, Category, Product
 from dashboard.management.commands.seed import ADMIN_PASSWORD, CUSTOMER_PASSWORD
 from orders.models import Order
@@ -107,3 +108,32 @@ def test_seed_gives_demo_customers_orders_in_every_status():
     for username in ["alice", "ben"]:
         statuses = Order.objects.filter(customer__username=username).values_list("status")
         assert len(set(statuses)) >= 2
+
+
+@pytest.mark.django_db
+def test_seed_includes_an_archived_product_hidden_from_the_catalog():
+    run_seed()
+    scarf = Product.objects.get(name="Buff Winter Scarf")
+    assert not scarf.is_active
+    assert not scarf.order_items.exists()
+
+
+@pytest.mark.django_db
+def test_seed_rerun_archives_products_outside_the_demo_catalog():
+    run_seed()
+    demo_active = set(Product.objects.filter(is_active=True).values_list("name", flat=True))
+    # A demo product renamed in the dashboard, and one staff added by hand.
+    psych = Product.objects.get(name="Introduction to Psychology")
+    psych.name = "Introduction to Psych"
+    psych.save()
+    extra = ProductFactory(name="Hand-added Mug")
+
+    run_seed()
+
+    active = set(Product.objects.filter(is_active=True).values_list("name", flat=True))
+    assert active == demo_active
+    # Leftovers are archived, not deleted.
+    psych.refresh_from_db()
+    extra.refresh_from_db()
+    assert not psych.is_active
+    assert not extra.is_active

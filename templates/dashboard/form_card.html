@@ -1,0 +1,16 @@
+{# Shared form body for dashboard create/edit pages. Expects `form`. #}
+{% if form.non_field_errors %}
+  <div role="alert" class="alert alert-error mb-4">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+{% elif form.errors %}
+  <div role="alert" class="alert alert-error mb-4"><p>Please fix the highlighted fields below.</p></div>
+{% endif %}
+{% for field in form %}
+  <fieldset class="fieldset">
+    <label class="fieldset-legend" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-base-content/60">(optional)</span>{% endif %}</label>
+    {{ field }}
+    {% for error in field.errors %}<p class="text-sm text-error whitespace-normal">{{ error }}</p>{% endfor %}
+    {% if field.help_text %}<p class="text-xs text-base-content/60 whitespace-normal">{{ field.help_text }}</p>{% endif %}
+  </fieldset>
+{% endfor %}

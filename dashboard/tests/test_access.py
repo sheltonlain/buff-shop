@@ -2,6 +2,8 @@ import pytest
 from django.urls import reverse
 
 from accounts.factories import StaffFactory
+from catalog.factories import CategoryFactory, ProductFactory
+from catalog.models import Category
 
 DASHBOARD_URL = reverse("dashboard:home")
 
@@ -64,3 +66,72 @@ def test_pickup_page_is_staff_only_even_from_a_customers_own_qr(client, customer
     response = client.get(url)
     assert response.status_code == 200
     assert "K7P3QX9M" in response.content.decode()
+
+
+def staff_page_urls(product, category):
+    return [
+        reverse("dashboard:product_list"),
+        reverse("dashboard:product_create"),
+        reverse("dashboard:product_edit", args=[product.pk]),
+        reverse("dashboard:category_list"),
+        reverse("dashboard:category_create"),
+        reverse("dashboard:category_edit", args=[category.pk]),
+    ]
+
+
+def staff_action_urls(product, category):
+    return [
+        reverse("dashboard:product_archive", args=[product.pk]),
+        reverse("dashboard:product_restore", args=[product.pk]),
+        reverse("dashboard:product_delete", args=[product.pk]),
+        reverse("dashboard:category_delete", args=[category.pk]),
+    ]
+
+
+@pytest.mark.django_db
+def test_product_and_category_pages_are_staff_only(client, customer, staff):
+    product = ProductFactory()
+    urls = staff_page_urls(product, product.category)
+
+    for url in urls:
+        response = client.get(url)
+        assert response.status_code == 302, url
+        assert response.url.startswith(reverse("accounts:login")), url
+
+    client.force_login(customer)
+    for url in urls:
+        assert client.get(url).status_code == 403, url
+        assert client.post(url, {"name": "Hacked"}).status_code == 403, url
+
+    client.force_login(staff)
+    for url in urls:
+        assert client.get(url).status_code == 200, url
+
+
+@pytest.mark.django_db
+def test_product_and_category_actions_are_staff_only_and_post_only(client, customer, staff):
+    product = ProductFactory()
+    category = CategoryFactory()
+    urls = staff_action_urls(product, category)
+
+    for url in urls:
+        assert client.post(url).status_code == 302, url
+
+    client.force_login(customer)
+    for url in urls:
+        assert client.post(url).status_code == 403, url
+    product.refresh_from_db()
+    assert product.is_active
+    assert Category.objects.filter(pk=category.pk).exists()
+
+    client.force_login(staff)
+    for url in urls:
+        assert client.get(url).status_code == 405, url
+
+
+@pytest.mark.django_db
+def test_dashboard_navigation_links_every_section(client, staff):
+    client.force_login(staff)
+    content = client.get(DASHBOARD_URL).content.decode()
+    for name in ["dashboard:product_list", "dashboard:category_list", "dashboard:pickup"]:
+        assert reverse(name) in content

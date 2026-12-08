@@ -143,12 +143,12 @@ The staff product list has an active/archived filter. Staff can create and edit 
 
 ### Acceptance criteria
 
-- [ ] Staff can create and edit products with an optional image. Stock cannot be set negative.
-- [ ] Archiving hides a product from the catalog. Un-archiving restores it. Existing receipts are unaffected.
-- [ ] The delete action appears only for never-ordered products, and the server refuses to delete ordered ones
-- [ ] Deleting a category that has products is refused with a message. Create and rename work.
-- [ ] The active/archived filter works
-- [ ] All pages enforce the staff-only rule (tested)
+- [x] Staff can create and edit products with an optional image. Stock cannot be set negative.
+- [x] Archiving hides a product from the catalog. Un-archiving restores it. Existing receipts are unaffected.
+- [x] The delete action appears only for never-ordered products, and the server refuses to delete ordered ones
+- [x] Deleting a category that has products is refused with a message. Create and rename work.
+- [x] The active/archived filter works
+- [x] All pages enforce the staff-only rule (tested)
 
 ---
 

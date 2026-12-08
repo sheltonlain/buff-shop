@@ -1,10 +1,14 @@
-{% extends "base.html" %}
+{% extends "dashboard/base.html" %}
 {% block title %}Dashboard · Buff Shop{% endblock %}
-{% block content %}
+{% block dashboard_content %}
 <h1 class="text-3xl font-bold mb-4">Admin dashboard</h1>
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <p>Welcome, {{ user.get_full_name|default:user.username }}. Store management tools will appear here.</p>
+    <p>Welcome, {{ user.get_full_name|default:user.username }}. Store analytics will appear here.</p>
+    <div class="card-actions">
+      <a href="{% url 'dashboard:product_list' %}" class="btn btn-primary btn-sm">Manage products</a>
+      <a href="{% url 'dashboard:category_list' %}" class="btn btn-outline btn-sm">Manage categories</a>
+    </div>
   </div>
 </div>
 {% endblock %}

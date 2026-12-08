@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Categories · Dashboard · Buff Shop{% endblock %}
+{% block dashboard_content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-3xl font-bold">Categories</h1>
+    <p class="text-base-content/70 text-sm">A category can be deleted only once it has no products, archived ones included.</p>
+  </div>
+  <a href="{% url 'dashboard:category_create' %}" class="btn btn-primary">Add category</a>
+</div>
+
+{% if categories %}
+<div class="overflow-x-auto rounded-box bg-base-100 shadow">
+  <table class="table">
+    <thead><tr><th>Name</th><th class="text-right">Products</th><th></th></tr></thead>
+    <tbody>
+      {% for category in categories %}
+        <tr class="hover">
+          <td class="font-semibold">{{ category.name }}</td>
+          <td class="text-right">{{ category.product_count }}</td>
+          <td>
+            <div class="flex flex-wrap justify-end gap-1">
+              <a href="{% url 'dashboard:category_edit' category.pk %}" class="btn btn-sm btn-outline">Rename</a>
+              {% if category.product_count %}
+                <span class="tooltip tooltip-left" data-tip="Move or delete its products first">
+                  <button type="button" class="btn btn-sm btn-ghost" disabled>Delete</button>
+                </span>
+              {% else %}
+                <form method="post" action="{% url 'dashboard:category_delete' category.pk %}"
+                      onsubmit="return confirm('Delete the {{ category.name|escapejs }} category?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-ghost text-error">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="card bg-base-100 shadow"><div class="card-body items-center text-center"><p>No categories yet.</p></div></div>
+{% endif %}
+{% endblock %}
