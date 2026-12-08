@@ -40,7 +40,16 @@ class Order(models.Model):
     @property
     def is_final(self):
         """Picked Up and Cancelled orders can no longer change, or be collected."""
-        return self.status in {self.Status.PICKED_UP, self.Status.CANCELLED}
+        return self.status in FINAL_STATUSES
+
+    @property
+    def next_status(self):
+        """The one forward step staff may take, or None.
+
+        Ready for Pick Up has no next step here: Picked Up is set only by pickup
+        verification.
+        """
+        return NEXT_STATUS.get(self.status)
 
     @property
     def passcode_display(self):
@@ -48,6 +57,14 @@ class Order(models.Model):
 
     def get_confirmation_url(self):
         return reverse("orders:confirmation", args=[self.pk])
+
+
+FINAL_STATUSES = {Order.Status.PICKED_UP, Order.Status.CANCELLED}
+
+NEXT_STATUS = {
+    Order.Status.PLACED: Order.Status.PREPARING,
+    Order.Status.PREPARING: Order.Status.READY,
+}
 
 
 class OrderItem(models.Model):

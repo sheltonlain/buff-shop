@@ -4,6 +4,8 @@ from django.urls import reverse
 from accounts.factories import StaffFactory
 from catalog.factories import CategoryFactory, ProductFactory
 from catalog.models import Category
+from orders.factories import OrderFactory
+from orders.models import Order
 
 DASHBOARD_URL = reverse("dashboard:home")
 
@@ -133,5 +135,44 @@ def test_product_and_category_actions_are_staff_only_and_post_only(client, custo
 def test_dashboard_navigation_links_every_section(client, staff):
     client.force_login(staff)
     content = client.get(DASHBOARD_URL).content.decode()
-    for name in ["dashboard:product_list", "dashboard:category_list", "dashboard:pickup"]:
+    names = [
+        "dashboard:product_list",
+        "dashboard:category_list",
+        "dashboard:order_list",
+        "dashboard:pickup",
+    ]
+    for name in names:
         assert reverse(name) in content
+
+
+@pytest.mark.django_db
+def test_order_pages_and_actions_are_staff_only(client, staff):
+    order = OrderFactory(status=Order.Status.PLACED)
+    pages = [
+        reverse("dashboard:order_list"),
+        reverse("dashboard:order_detail", args=[order.pk]),
+    ]
+    actions = [
+        reverse("dashboard:order_advance", args=[order.pk]),
+        reverse("dashboard:order_cancel", args=[order.pk]),
+    ]
+
+    for url in pages + actions:
+        response = client.post(url) if url in actions else client.get(url)
+        assert response.status_code == 302, url
+        assert response.url.startswith(reverse("accounts:login")), url
+
+    # Even the order's own customer is refused.
+    client.force_login(order.customer)
+    for url in pages:
+        assert client.get(url).status_code == 403, url
+    for url in actions:
+        assert client.post(url).status_code == 403, url
+    order.refresh_from_db()
+    assert order.status == Order.Status.PLACED
+
+    client.force_login(staff)
+    for url in pages:
+        assert client.get(url).status_code == 200, url
+    for url in actions:
+        assert client.get(url).status_code == 405, url

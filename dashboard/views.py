@@ -4,11 +4,12 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
-from django.views.generic import CreateView, ListView, TemplateView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
 from catalog.models import Category, Product
 from catalog.services import delete_category, delete_product, set_product_active
-from orders.models import OrderItem
+from orders.models import Order, OrderItem
+from orders.services import OrderStatusError, advance_order, cancel_order
 
 from .forms import CategoryForm, ProductForm
 from .mixins import StaffRequiredMixin
@@ -168,6 +169,76 @@ class CategoryDeleteView(StaffRequiredMixin, View):
                 "Move them to another category first.",
             )
         return redirect("dashboard:category_list")
+
+
+# --- Orders -----------------------------------------------------------------
+
+
+class OrderListView(StaffRequiredMixin, ListView):
+    """Every customer order, newest first, filtered by ?status=<status> or all (default)."""
+
+    template_name = "dashboard/order_list.html"
+    context_object_name = "orders"
+
+    def get(self, request, *args, **kwargs):
+        status = request.GET.get("status", "all")
+        self.status = status if status in Order.Status.values else "all"
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self):
+        orders = Order.objects.select_related("customer")
+        if self.status != "all":
+            orders = orders.filter(status=self.status)
+        return orders
+
+    def get_context_data(self, **kwargs):
+        filters = [("all", "All"), *Order.Status.choices]
+        status_label = dict(filters)[self.status]
+        return super().get_context_data(
+            status=self.status, status_label=status_label, filters=filters, **kwargs
+        )
+
+
+class OrderDetailView(StaffRequiredMixin, DetailView):
+    """One order with its items, the next valid step, and Cancel while non-final."""
+
+    template_name = "dashboard/order_detail.html"
+    context_object_name = "order"
+    queryset = Order.objects.select_related("customer").prefetch_related("items")
+
+    def get_context_data(self, **kwargs):
+        next_status = self.object.next_status
+        label = Order.Status(next_status).label if next_status else None
+        return super().get_context_data(next_status_label=label, **kwargs)
+
+
+class OrderActionView(StaffRequiredMixin, View):
+    """POST-only status change. The service validates it; a refusal becomes a message."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        try:
+            self.act(order)
+        except OrderStatusError as error:
+            messages.error(request, str(error))
+        return redirect("dashboard:order_detail", pk=order.pk)
+
+    def act(self, order):
+        raise NotImplementedError
+
+
+class OrderAdvanceView(OrderActionView):
+    def act(self, order):
+        advance_order(order)
+        messages.success(self.request, f"{order.number} is now {order.get_status_display()}.")
+
+
+class OrderCancelView(OrderActionView):
+    def act(self, order):
+        cancel_order(order)
+        messages.success(self.request, f"Cancelled {order.number}. Its items are back in stock.")
 
 
 # --- Pickup -----------------------------------------------------------------

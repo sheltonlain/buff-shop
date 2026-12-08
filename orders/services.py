@@ -1,12 +1,13 @@
-"""Checkout business rules, kept out of views so they can be unit tested."""
+"""Checkout and order-status business rules, kept out of views so they can be unit tested."""
 
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 
 from cart.services import cart_items, cart_subtotal
 from catalog.models import Product
 
-from .models import Order, OrderItem
+from .models import FINAL_STATUSES, Order, OrderItem
 from .passcodes import new_unique_passcode
 
 
@@ -56,4 +57,53 @@ def checkout(user):
             for item in items
         )
         user.cart_items.all().delete()
+    return order
+
+
+class OrderStatusError(Exception):
+    """A status change was refused; the message says why, for staff."""
+
+
+def advance_order(order):
+    """Move `order` one step forward: Placed -> Preparing -> Ready for Pick Up.
+
+    Raises OrderStatusError for any other status. The update is conditional on the
+    status we read, so two staff pressing the button at once can't skip a step.
+    """
+    current = order.status
+    target = order.next_status
+    if target is None:
+        raise OrderStatusError(
+            f"{order.number} is {order.get_status_display()} and can't be advanced here."
+        )
+    moved = Order.objects.filter(pk=order.pk, status=current).update(
+        status=target, updated_at=timezone.now()
+    )
+    if not moved:
+        raise OrderStatusError(f"{order.number} was changed by someone else. Please retry.")
+    order.status = target
+    return order
+
+
+def cancel_order(order):
+    """Cancel a non-final `order` and return every item's quantity to stock.
+
+    The status change and the restock happen in one transaction. The status update is
+    conditional on the order still being non-final, so a double submit can never
+    restock twice. Raises OrderStatusError for Picked Up or Cancelled orders.
+    """
+    with transaction.atomic():
+        cancelled = (
+            Order.objects.filter(pk=order.pk)
+            .exclude(status__in=FINAL_STATUSES)
+            .update(status=Order.Status.CANCELLED, updated_at=timezone.now())
+        )
+        if not cancelled:
+            order.refresh_from_db(fields=["status"])
+            raise OrderStatusError(
+                f"{order.number} is {order.get_status_display()} and can't be cancelled."
+            )
+        for item in order.items.all():
+            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+    order.status = Order.Status.CANCELLED
     return order

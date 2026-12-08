@@ -6,6 +6,7 @@
     <a role="tab" href="{% url 'dashboard:home' %}" class="tab {% if section == 'home' %}tab-active{% endif %}">Overview</a>
     <a role="tab" href="{% url 'dashboard:product_list' %}" class="tab {% if 'product' in section %}tab-active{% endif %}">Products</a>
     <a role="tab" href="{% url 'dashboard:category_list' %}" class="tab {% if 'category' in section %}tab-active{% endif %}">Categories</a>
+    <a role="tab" href="{% url 'dashboard:order_list' %}" class="tab {% if 'order' in section %}tab-active{% endif %}">Orders</a>
     <a role="tab" href="{% url 'dashboard:pickup' %}" class="tab {% if section == 'pickup' %}tab-active{% endif %}">Verify pickup</a>
   </div>
 </nav>

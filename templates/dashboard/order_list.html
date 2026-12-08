@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Orders · Dashboard · Buff Shop{% endblock %}
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="text-3xl font-bold">Orders</h1>
+  <p class="text-base-content/70 text-sm">Open an order to move it to its next step or cancel it. Picked Up is set only at pickup verification.</p>
+</div>
+
+<div class="mb-4 overflow-x-auto">
+  <div role="tablist" class="tabs tabs-border w-max" aria-label="Filter orders by status">
+    {% for key, label in filters %}
+      <a role="tab" href="?status={{ key }}" class="tab whitespace-nowrap {% if key == status %}tab-active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if orders %}
+  {# Phone: stacked cards #}
+  <ul class="space-y-3 md:hidden">
+    {% for order in orders %}
+      <li>
+        <a href="{% url 'dashboard:order_detail' order.pk %}" class="card bg-base-100 shadow hover:shadow-md">
+          <div class="card-body gap-1 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold">{{ order.number }}</span>
+              {% include "orders/partials/status_badge.html" %}
+            </div>
+            <p class="text-sm">{{ order.customer.get_full_name|default:order.customer.username }}</p>
+            <div class="flex items-center justify-between text-sm text-base-content/70">
+              <span>{{ order.created_at|date:"M j, Y g:i A" }}</span>
+              <span class="font-semibold text-base-content">${{ order.total }}</span>
+            </div>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {# Tablet / desktop: table #}
+  <div class="hidden overflow-x-auto rounded-box bg-base-100 shadow md:block">
+    <table class="table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Placed</th><th>Status</th><th class="text-right">Total</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr class="hover">
+            <td class="font-semibold">{{ order.number }}</td>
+            <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+            <td>{{ order.created_at|date:"M j, Y g:i A" }}</td>
+            <td>{% include "orders/partials/status_badge.html" %}</td>
+            <td class="text-right">${{ order.total }}</td>
+            <td class="text-right"><a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm btn-outline">Open</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card bg-base-100 shadow"><div class="card-body items-center text-center"><p>No {% if status != 'all' %}{{ status_label }}{% endif %} orders.</p></div></div>
+{% endif %}
+{% endblock %}

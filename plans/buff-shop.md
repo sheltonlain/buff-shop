@@ -162,11 +162,11 @@ The staff order list has a status filter, and each order has a detail page showi
 
 ### Acceptance criteria
 
-- [ ] The list filters by each status
-- [ ] Only the single next step is offered. Invalid transitions posted directly are rejected by the server.
-- [ ] Picked Up and Cancelled orders offer no actions and cannot be changed
-- [ ] Cancelling restores stock for every line, atomically
-- [ ] Unit tests cover allowed and blocked transitions and cancellation restock
+- [x] The list filters by each status
+- [x] Only the single next step is offered. Invalid transitions posted directly are rejected by the server.
+- [x] Picked Up and Cancelled orders offer no actions and cannot be changed
+- [x] Cancelling restores stock for every line, atomically
+- [x] Unit tests cover allowed and blocked transitions and cancellation restock
 
 ---
 

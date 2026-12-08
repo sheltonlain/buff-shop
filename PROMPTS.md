@@ -30,6 +30,49 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 7: admin order management
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 7`
+2. `approved, go ahead`: approved the three TDD behaviours (advance moves an
+   order exactly one step forward and refuses Ready and final statuses;
+   cancel restores stock for every line and refuses final orders; invalid
+   transitions posted directly to the dashboard are rejected by the server).
+3. `approved, go ahead`: approved the RED advance test.
+4. `approved, go ahead`: moved on to the cancellation behaviour.
+5. `approved, go ahead`: approved the RED cancellation test.
+6. `approved, go ahead`: moved on to building the order views and the third
+   behaviour.
+7. `approved, go ahead`: accepted the third test (which never ran RED; see
+   below) and proceeded with the rest of the phase.
+8. `manual verification passed, go ahead`
+9. `Is that rule absolutely necessary?`: asked about the suggested CLAUDE.md
+   line on `NEXT_STATUS` / `FINAL_STATUSES`.
+
+### Summary
+- **Outcome:** Built Phase 7. `advance_order` and `cancel_order` services in
+  `orders/services.py` (conditional updates so concurrent clicks can't skip a
+  step or restock twice; cancel restores stock in one transaction), with
+  `NEXT_STATUS`, `FINAL_STATUSES`, and `Order.next_status` on the model.
+  Staff order list at `/admin/orders/` with All / per-status filter tabs, an
+  order detail page showing customer, items, and total, POST-only advance and
+  cancel endpoints that turn refusals into error messages, and an Orders tab
+  in the dashboard nav. Picked Up is never offered; Ready orders link to
+  pickup verification instead. Seed already had Placed, Preparing, and Ready
+  orders, so it was unchanged. 151 tests pass; Ruff clean.
+- **Deviations:** The suggested CLAUDE.md line was dropped after the user
+  asked whether it was necessary; it failed the "only if not easily
+  determined from the codebase" test set in Phase 6.
+- **Sideways:** The third TDD behaviour never had a true RED: the order
+  views, built as scaffolding before its test, already delegated to the
+  service and caught `OrderStatusError`, so the test passed first time. This
+  was disclosed, and the test was mutation-checked by temporarily swapping in
+  naive views that set the status directly (it failed on assertions), then
+  restoring them. Lesson: write the endpoint test before wiring the view to
+  the service.
+
+---
+
 ## 2026-12-07 — Phase 6: admin products and categories
 
 ### Prompts

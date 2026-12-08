@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ order.number }} · Dashboard · Buff Shop{% endblock %}
+{% block dashboard_content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <a href="{% url 'dashboard:order_list' %}" class="link link-hover text-sm">&larr; All orders</a>
+
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h1 class="text-3xl font-bold">Order {{ order.number }}</h1>
+      <p class="text-base-content/70">Placed {{ order.created_at|date:"M j, Y g:i A" }}</p>
+    </div>
+    {% include "orders/partials/status_badge.html" with size="badge-lg" %}
+  </div>
+
+  <section class="card bg-base-100 shadow">
+    <div class="card-body gap-1">
+      <h2 class="card-title">Customer</h2>
+      <p class="font-semibold">{{ order.customer.get_full_name|default:order.customer.username }}</p>
+      <p class="text-sm text-base-content/70">{{ order.customer.username }} &middot; {{ order.customer.email }}</p>
+    </div>
+  </section>
+
+  <section class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Items</h2>
+      {% include "orders/partials/receipt_items.html" %}
+    </div>
+  </section>
+
+  <section class="card bg-base-100 shadow" id="order-actions">
+    <div class="card-body">
+      <h2 class="card-title">Actions</h2>
+      {% if order.is_final %}
+        <p class="text-base-content/70">This order is {{ order.get_status_display }} and can no longer change.</p>
+      {% else %}
+        {% if order.status == "ready" %}
+          <p class="text-base-content/70">Waiting for the customer. Confirm pickup by verifying their passcode or QR code.</p>
+        {% endif %}
+        <div class="flex flex-wrap gap-2">
+          {% if order.next_status %}
+            <form method="post" action="{% url 'dashboard:order_advance' order.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary">Mark as {{ next_status_label }}</button>
+            </form>
+          {% endif %}
+          {% if order.status == "ready" %}
+            <a href="{% url 'dashboard:pickup' %}" class="btn btn-primary">Verify pickup</a>
+          {% endif %}
+          <form method="post" action="{% url 'dashboard:order_cancel' order.pk %}"
+                onsubmit="return confirm('Cancel {{ order.number }}? Its items go back into stock. This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-error">Cancel order</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
