@@ -30,6 +30,44 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 8: pickup verification
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 8`
+2. `Yes`: approved the three TDD behaviours (finding an order by a messy
+   passcode; confirming pickup only when Ready; the staff pickup page from a
+   QR URL through to Picked Up, with a wrong code refused).
+3. `yes`: approved the RED lookup test.
+4. `go ahead`: moved on to the `confirm_pickup` behaviour.
+5. `Yes approved`: approved the RED `confirm_pickup` test.
+6. `go ahead`: moved on to the pickup page behaviour.
+7. `yes approved`: approved the RED pickup page test.
+8. `go ahead`: proceeded with the rest of the phase.
+9. `Manual verification passed, go ahead`
+10. `add it and proceed`: accepted the suggested CLAUDE.md line on the pickup
+    services.
+
+### Summary
+- **Outcome:** Built Phase 8. `find_order_by_passcode` (ignores case, dashes,
+  and whitespace; exact match on the unique passcode), `confirm_pickup` (a
+  conditional update that only moves a Ready order to Picked Up, so double
+  submits and concurrent cancels are refused), and `pickup_refusal` (shared
+  staff-facing reason text) in `orders/services.py`. The staff page at
+  `/admin/pickup/` looks up a code from `?code=` (QR scan) or the typed form,
+  shows the order number, customer full name, items, and status, and offers
+  Confirm pickup only for Ready orders; it redirects after each POST.
+  `.env.example` documents LAN serving for phone QR scans, and the seed now
+  prints the Ready order's passcode. 173 tests pass; Ruff clean.
+- **Deviations:** None from the user. Claude chose to keep the order-detail
+  "Verify pickup" button without a pre-filled code so staff must check the
+  customer's code; this was recorded in CLAUDE.md.
+- **Sideways:** The first lookup stub raised `NotImplementedError`, which is
+  not a true RED; it was changed to return `None` so the test failed on an
+  assertion. Claude misreported the suite size as 93 tests after the first
+  GREEN steps (it was already over 150) and corrected it to 173 at the end.
+
+---
+
 ## 2026-12-07 — Phase 7: admin order management
 
 ### Prompts

@@ -8,7 +8,7 @@ from cart.services import cart_items, cart_subtotal
 from catalog.models import Product
 
 from .models import FINAL_STATUSES, Order, OrderItem
-from .passcodes import new_unique_passcode
+from .passcodes import new_unique_passcode, normalize_passcode
 
 
 class CheckoutError(Exception):
@@ -106,4 +106,55 @@ def cancel_order(order):
         for item in order.items.all():
             Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
     order.status = Order.Status.CANCELLED
+    return order
+
+
+def find_order_by_passcode(code):
+    """The order whose pickup passcode matches `code`, or None.
+
+    Accepts typed or scanned input: case, dashes, and whitespace are ignored.
+    """
+    normalized = normalize_passcode(code)
+    if not normalized:
+        return None
+    return (
+        Order.objects.select_related("customer")
+        .prefetch_related("items")
+        .filter(passcode=normalized)
+        .first()
+    )
+
+
+class PickupError(Exception):
+    """Pickup was refused; the message tells staff not to hand the items over."""
+
+
+PICKUP_REFUSALS = {
+    Order.Status.PICKED_UP: "{number} was already picked up. Do not hand over any items.",
+    Order.Status.CANCELLED: "{number} was cancelled. Do not hand over any items.",
+}
+NOT_READY = "{number} is {status}, not ready for pickup. Do not hand over any items."
+
+
+def pickup_refusal(order):
+    """Why `order` can't be collected right now, for staff, or None if it is Ready."""
+    if order.status == Order.Status.READY:
+        return None
+    template = PICKUP_REFUSALS.get(order.status, NOT_READY)
+    return template.format(number=order.number, status=order.get_status_display())
+
+
+def confirm_pickup(order):
+    """Mark a Ready for Pick Up `order` as Picked Up. This is the only way to set Picked Up.
+
+    The update is conditional on the order still being Ready, so a double submit or a
+    concurrent cancel can't slip through. Raises PickupError for any other status.
+    """
+    picked_up = Order.objects.filter(pk=order.pk, status=Order.Status.READY).update(
+        status=Order.Status.PICKED_UP, updated_at=timezone.now()
+    )
+    if not picked_up:
+        order.refresh_from_db(fields=["status"])
+        raise PickupError(pickup_refusal(order))
+    order.status = Order.Status.PICKED_UP
     return order

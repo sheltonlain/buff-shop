@@ -1,7 +1,9 @@
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.db.models import Count, Exists, OuterRef
-from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
@@ -9,7 +11,15 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from catalog.models import Category, Product
 from catalog.services import delete_category, delete_product, set_product_active
 from orders.models import Order, OrderItem
-from orders.services import OrderStatusError, advance_order, cancel_order
+from orders.services import (
+    OrderStatusError,
+    PickupError,
+    advance_order,
+    cancel_order,
+    confirm_pickup,
+    find_order_by_passcode,
+    pickup_refusal,
+)
 
 from .forms import CategoryForm, ProductForm
 from .mixins import StaffRequiredMixin
@@ -244,7 +254,40 @@ class OrderCancelView(OrderActionView):
 # --- Pickup -----------------------------------------------------------------
 
 
-class PickupVerifyView(StaffRequiredMixin, TemplateView):
-    """Pickup verification. Placeholder until Phase 8; the QR code already links here."""
+NO_MATCH = "No matching order for {code}. Check the code and do not hand over any items."
+
+
+class PickupVerifyView(StaffRequiredMixin, View):
+    """Look up an order by pickup passcode and confirm its collection.
+
+    GET ?code=... comes from a QR scan or the typed lookup form and shows the matching
+    order. POST code=... confirms pickup, which only succeeds while it is Ready.
+    """
 
     template_name = "dashboard/pickup.html"
+
+    def get(self, request):
+        code = request.GET.get("code", "").strip()
+        order = find_order_by_passcode(code) if code else None
+        context = {
+            "code": order.passcode_display if order else code,
+            "order": order,
+            "refusal": pickup_refusal(order) if order else None,
+            "no_match": NO_MATCH.format(code=code) if code and not order else None,
+        }
+        return render(request, self.template_name, context)
+
+    def post(self, request):
+        code = request.POST.get("code", "").strip()
+        order = find_order_by_passcode(code)
+        if order is None:
+            messages.error(request, NO_MATCH.format(code=code or "an empty code"))
+            return redirect("dashboard:pickup")
+        try:
+            confirm_pickup(order)
+        except PickupError as error:
+            messages.error(request, str(error))
+        else:
+            name = order.customer.get_full_name() or order.customer.username
+            messages.success(request, f"{order.number} picked up by {name}.")
+        return redirect(f"{reverse('dashboard:pickup')}?{urlencode({'code': order.passcode})}")

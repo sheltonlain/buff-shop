@@ -114,6 +114,10 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
         self.stdout.write(f"  Admin:     admin / {ADMIN_PASSWORD}")
         self.stdout.write(f"  Customers: alice, ben / {CUSTOMER_PASSWORD}")
+        for order in Order.objects.filter(status=Order.Status.READY):
+            self.stdout.write(
+                f"  Ready for pickup: {order.number}, passcode {order.passcode_display}"
+            )
 
     def seed_users(self):
         for username, first, last, is_staff, password in DEMO_USERS:

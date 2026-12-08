@@ -180,12 +180,12 @@ Build the staff pickup-verification page under `/admin/`. It accepts a code from
 
 ### Acceptance criteria
 
-- [ ] Scanning or opening the QR URL as staff lands on the page with the code pre-filled and the order shown
-- [ ] Lowercase, dashed, or space-padded codes still match
-- [ ] Confirming moves a Ready for Pick Up order to Picked Up. Orders in any other status are refused with an error.
-- [ ] An unknown code shows a "no matching order" error
-- [ ] A customer opening their own QR URL gets 403
-- [ ] Unit tests cover normalization, a wrong code, an order that isn't ready, and successful pickup
+- [x] Scanning or opening the QR URL as staff lands on the page with the code pre-filled and the order shown
+- [x] Lowercase, dashed, or space-padded codes still match
+- [x] Confirming moves a Ready for Pick Up order to Picked Up. Orders in any other status are refused with an error.
+- [x] An unknown code shows a "no matching order" error
+- [x] A customer opening their own QR URL gets 403
+- [x] Unit tests cover normalization, a wrong code, an order that isn't ready, and successful pickup
 
 ---
 

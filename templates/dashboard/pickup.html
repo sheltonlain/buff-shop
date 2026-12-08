@@ -1,11 +1,61 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Verify pickup · Buff Shop{% endblock %}
 {% block dashboard_content %}
-<h1 class="text-3xl font-bold mb-4">Verify pickup</h1>
-<div class="card bg-base-100 shadow">
-  <div class="card-body">
-    <p>Pickup verification is coming soon.</p>
-    {% if request.GET.code %}<p>Code: <span class="font-mono">{{ request.GET.code }}</span></p>{% endif %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <div>
+    <h1 class="text-3xl font-bold">Verify pickup</h1>
+    <p class="text-base-content/70 text-sm">Scan the customer's QR code with the tablet camera, or type their passcode.</p>
   </div>
+
+  <form method="get" action="{% url 'dashboard:pickup' %}" class="card bg-base-100 shadow">
+    <div class="card-body">
+      <label for="pickup-code" class="font-semibold">Pickup passcode</label>
+      <div class="join w-full">
+        <input id="pickup-code" type="text" name="code" value="{{ code }}" placeholder="XXXX-XXXX"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" {% if not order %}autofocus{% endif %}
+               class="input input-lg join-item w-full font-mono uppercase tracking-widest">
+        <button type="submit" class="btn btn-lg btn-primary join-item">Look up</button>
+      </div>
+      <p class="text-xs text-base-content/60">Case, dashes, and spaces don't matter.</p>
+    </div>
+  </form>
+
+  {% if no_match %}
+    <div role="alert" class="alert alert-error"><span>{{ no_match }}</span></div>
+  {% endif %}
+
+  {% if order %}
+    <section class="card bg-base-100 shadow" id="pickup-order">
+      <div class="card-body">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="card-title text-2xl">Order {{ order.number }}</h2>
+            <p class="text-sm text-base-content/70">Placed {{ order.created_at|date:"M j, Y g:i A" }}</p>
+          </div>
+          {% include "orders/partials/status_badge.html" with size="badge-lg" %}
+        </div>
+
+        <div>
+          <p class="text-sm text-base-content/70">Customer</p>
+          <p class="text-xl font-semibold">{{ order.customer.get_full_name|default:order.customer.username }}</p>
+          <p class="text-sm text-base-content/70">{{ order.customer.username }}</p>
+        </div>
+
+        {% include "orders/partials/receipt_items.html" %}
+
+        {% if refusal %}
+          <div role="alert" class="alert alert-error"><span>{{ refusal }}</span></div>
+        {% else %}
+          <p class="text-sm text-base-content/70">Check the name, take payment, and hand over the items.</p>
+          <form method="post" action="{% url 'dashboard:pickup' %}">
+            {% csrf_token %}
+            <input type="hidden" name="code" value="{{ order.passcode }}">
+            <button type="submit" class="btn btn-lg btn-success w-full sm:w-auto">Confirm pickup</button>
+          </form>
+        {% endif %}
+        <a href="{% url 'dashboard:order_detail' order.pk %}" class="link link-hover text-sm">Open order details</a>
+      </div>
+    </section>
+  {% endif %}
 </div>
 {% endblock %}

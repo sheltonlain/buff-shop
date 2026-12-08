@@ -24,6 +24,7 @@ Python, Django, SQLite, uv, Tailwind + DaisyUI (django-tailwind-cli), HTMX (djan
 - **Order snapshots:** OrderItem stores name and unit price at purchase. Receipts and analytics use snapshots.
 - **Statuses:** Placed → Preparing → Ready for Pick Up → Picked Up, forward only. Staff can cancel any non-final order, which restores stock atomically. Picked Up is set only via passcode/QR verification. Validate every transition on the server.
 - **Passcode:** 8 chars, `secrets`, no `0 O 1 I L`, unique, shown as `XXXX-XXXX`. Matching ignores case, dashes, and whitespace. QR encodes the admin pickup URL with `?code=`.
+- **Pickup:** `orders/services.py` holds `find_order_by_passcode`, `confirm_pickup` (the only way to reach Picked Up), and `pickup_refusal`; reuse them (e.g. a future chatbot). The order-detail "Verify pickup" button deliberately does not pre-fill the code, so staff always check the customer's code.
 - **Customer order pages** use `CustomerOrderMixin` (`orders/views.py`): owner-only (others get 404) and it supplies `qr_svg`. The QR URL is built from the request host, so LAN demos need the LAN IP in `ALLOWED_HOSTS`.
 - **Products:** Archive with `is_active` instead of deleting. Hard delete only if never ordered (`PROTECT`). Categories with products cannot be deleted.
 - **Config:** `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` from `.env`; keep `.env.example` updated.
