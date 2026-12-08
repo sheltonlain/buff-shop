@@ -11,7 +11,7 @@
   {% include "partials/navbar.html" %}
 
   <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6">
-    {% include "partials/messages.html" %}
+    {% include "partials/messages.html" with exclude_tag=inline_message_tag %}
     {% block content %}{% endblock %}
   </main>
 

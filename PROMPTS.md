@@ -30,6 +30,62 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 10: analytics home
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 10`
+2. `yes`: approved the three TDD behaviours (revenue leaves out cancelled
+   orders; top 5 best-sellers by quantity from non-cancelled orders; the
+   low-stock list uses the shared threshold and leaves out archived products).
+3. `yes`: approved the RED revenue test.
+4. `yes`: agreed the revenue code implements the behaviour.
+5. `yes`: approved the RED top-sellers test.
+6. `yes, go ahead`: agreed the top-sellers code implements the behaviour.
+7. `yes`: approved the RED low-stock test.
+8. `yes, go ahead`: agreed, and proceeded with the rest of the phase (order
+   count, overview page, view tests).
+9. `manual verification passed. I do think it would be helpful if we could
+   adjust the stock directly from this page and if the top 5 best sellers were
+   links to their detail cards with a back button that would get us back to
+   the overviews page`
+10. `When i set stock, I don't want the page to jump to the top. Also, when i
+    click see all orders, I want a back button to overview.`
+11. `manual verification passed`
+12. `Are these necessary to add?`: questioned the four suggested CLAUDE.md
+    additions.
+13. `yes, add that line`: accepted the single trimmed CLAUDE.md line on back
+    links and in-place messages.
+
+### Summary
+- **Outcome:** Built Phase 10. `dashboard/analytics.py` has
+  `total_revenue` (non-cancelled totals, rounded to cents), `total_orders`
+  (every order), `top_sellers` (quantity from non-cancelled orders, grouped
+  by product, named by the latest snapshot, at most 5) and
+  `low_stock_products` (active products under `LOW_STOCK_THRESHOLD`, lowest
+  first). The `/admin/` overview shows revenue and order-count cards, a top-5
+  table and a low-stock list. At the user's request it also has: a Set stock
+  form on each low-stock row (new `catalog.services.set_product_stock`, which
+  refuses negative or overflowing counts), product names linking to the
+  dashboard product page with a `?next=` back button, and a back button on the
+  orders list when opened from the overview, kept across status filters. Stock
+  changes return to `#low-stock`, and their message renders inside that card.
+  Tests: 25 in `dashboard/tests/test_analytics.py` and `test_overview.py`;
+  203 in total, all passing, Ruff clean. One line added to CLAUDE.md.
+- **Deviations:** The user asked for three features beyond the plan (in-place
+  stock editing, linked best-sellers with a back button, an orders back
+  button) and a fix for the page jumping to the top after setting stock.
+  Claude read "detail cards" as the dashboard product page, not the storefront
+  page, because the storefront page returns 404 for archived products. Claude
+  suggested four CLAUDE.md additions; the user asked whether they were
+  necessary, Claude agreed that most were not, and only one line was added.
+- **Sideways:** Minor. The first overview template used the `humanize` filter,
+  which isn't installed; Claude switched to `floatformat:"2g"` before any test
+  ran. Checking against the seed data showed that SQLite returned revenue as
+  `518.460000000000`, so `total_revenue` now rounds to cents and a test pins
+  the exact string. One Ruff import-order error was auto-fixed.
+
+---
+
 ## 2026-12-07 — Phase 9: admin user management
 
 ### Prompts

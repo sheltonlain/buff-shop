@@ -10,8 +10,14 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 
 from accounts.models import User
 from accounts.services import AccountError, toggle_user_active
-from catalog.models import Category, Product
-from catalog.services import delete_category, delete_product, set_product_active
+from catalog.models import LOW_STOCK_THRESHOLD, Category, Product
+from catalog.services import (
+    StockError,
+    delete_category,
+    delete_product,
+    set_product_active,
+    set_product_stock,
+)
 from orders.models import Order, OrderItem
 from orders.services import (
     OrderStatusError,
@@ -23,22 +29,64 @@ from orders.services import (
     pickup_refusal,
 )
 
+from . import analytics
 from .forms import CategoryForm, ProductForm
 from .mixins import StaffRequiredMixin
 
+# Extra message tag for stock feedback, which the overview shows in its low-stock card.
+STOCK_MESSAGE_TAG = "stock"
+
 
 class DashboardHomeView(StaffRequiredMixin, TemplateView):
+    """Analytics overview: revenue, order count, best-sellers, and low stock."""
+
     template_name = "dashboard/home.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            revenue=analytics.total_revenue(),
+            order_count=analytics.total_orders(),
+            top_sellers=analytics.top_sellers(),
+            low_stock=analytics.low_stock_products(),
+            low_stock_threshold=LOW_STOCK_THRESHOLD,
+            inline_message_tag=STOCK_MESSAGE_TAG,
+            **kwargs,
+        )
 
 
 def safe_next(request, fallback):
-    """The POSTed `next` URL if it stays on this site, else `fallback`."""
-    next_url = request.POST.get("next", "")
+    """The `next` URL (POSTed, else in the query string) if it stays on this site.
+
+    Otherwise `fallback`.
+    """
+    next_url = request.POST.get("next") or request.GET.get("next", "")
     if url_has_allowed_host_and_scheme(
         next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
     ):
         return next_url
     return fallback
+
+
+class ReturnToNextMixin:
+    """Edit views reached with ?next=<url> go back there on Save, Cancel, and Back."""
+
+    back_label = "All products"
+
+    def get_back_url(self):
+        return safe_next(self.request, str(self.success_url))
+
+    def get_success_url(self):
+        return self.get_back_url()
+
+    def get_context_data(self, **kwargs):
+        back_url = self.get_back_url()
+        from_overview = back_url == reverse("dashboard:home")
+        return super().get_context_data(
+            back_url=back_url,
+            back_label="Overview" if from_overview else self.back_label,
+            next_url=back_url if back_url != str(self.success_url) else "",
+            **kwargs,
+        )
 
 
 # --- Products ---------------------------------------------------------------
@@ -73,7 +121,7 @@ class ProductListView(StaffRequiredMixin, ListView):
         return super().get_context_data(status=self.status, filters=filters, **kwargs)
 
 
-class ProductCreateView(StaffRequiredMixin, CreateView):
+class ProductCreateView(StaffRequiredMixin, ReturnToNextMixin, CreateView):
     model = Product
     form_class = ProductForm
     template_name = "dashboard/product_form.html"
@@ -84,7 +132,7 @@ class ProductCreateView(StaffRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class ProductUpdateView(StaffRequiredMixin, UpdateView):
+class ProductUpdateView(StaffRequiredMixin, ReturnToNextMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = "dashboard/product_form.html"
@@ -119,6 +167,26 @@ class ProductRestoreView(ProductActionView):
     def act(self, product):
         set_product_active(product, True)
         messages.success(self.request, f"Un-archived {product.name}. It is back in the catalog.")
+
+
+class ProductStockView(ProductActionView):
+    """Set a product's stock count in place, e.g. from the overview's low-stock list."""
+
+    def act(self, product):
+        try:
+            set_product_stock(product, int(self.request.POST.get("stock", "")))
+        except ValueError, StockError:
+            messages.error(
+                self.request,
+                f"Enter a whole number of 0 or more for {product.name}.",
+                extra_tags=STOCK_MESSAGE_TAG,
+            )
+        else:
+            messages.success(
+                self.request,
+                f"{product.name} now has {product.stock} in stock.",
+                extra_tags=STOCK_MESSAGE_TAG,
+            )
 
 
 class ProductDeleteView(ProductActionView):
@@ -206,8 +274,15 @@ class OrderListView(StaffRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         filters = [("all", "All"), *Order.Status.choices]
         status_label = dict(filters)[self.status]
+        # Opened from the overview (?next=/admin/): offer a way back, kept across filters.
+        back_url = safe_next(self.request, "")
         return super().get_context_data(
-            status=self.status, status_label=status_label, filters=filters, **kwargs
+            status=self.status,
+            status_label=status_label,
+            filters=filters,
+            back_url=back_url,
+            back_label="Overview" if back_url == reverse("dashboard:home") else "Back",
+            **kwargs,
         )
 
 

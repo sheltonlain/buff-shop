@@ -1,9 +1,20 @@
+{% comment %}
+Flash messages. Optional filters, so a page can show some messages next to the thing they
+are about instead of at the top: `only_tag` shows just messages with that extra tag,
+`exclude_tag` hides them.
+{% endcomment %}
 {% if messages %}
-  <div class="space-y-2 mb-4">
+{% spaceless %}
+  <div class="space-y-2 mb-4 empty:hidden">
     {% for message in messages %}
-      <div role="alert" class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %}">
-        <span>{{ message }}</span>
-      </div>
+      {% if only_tag and only_tag not in message.tags %}
+      {% elif exclude_tag and exclude_tag in message.tags %}
+      {% else %}
+        <div role="alert" class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% elif 'warning' in message.tags %}alert-warning{% else %}alert-info{% endif %}">
+          <span>{{ message }}</span>
+        </div>
+      {% endif %}
     {% endfor %}
   </div>
+{% endspaceless %}
 {% endif %}

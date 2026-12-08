@@ -2,7 +2,7 @@
 {% block title %}{% if object %}Edit {{ object.name }}{% else %}New product{% endif %} · Buff Shop{% endblock %}
 {% block dashboard_content %}
 <div class="mb-4">
-  <a href="{% url 'dashboard:product_list' %}" class="link link-hover text-sm">&larr; All products</a>
+  <a href="{{ back_url }}" class="btn btn-ghost btn-sm -ml-3 mb-1">&larr; {{ back_label }}</a>
   <h1 class="text-3xl font-bold">{% if object %}Edit {{ object.name }}{% else %}New product{% endif %}</h1>
   {% if object and not object.is_active %}<span class="badge badge-neutral mt-2">Archived</span>{% endif %}
 </div>
@@ -10,10 +10,11 @@
   <form method="post" enctype="multipart/form-data" class="card bg-base-100 shadow md:col-span-2" novalidate>
     <div class="card-body">
       {% csrf_token %}
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
       {% include "dashboard/form_card.html" %}
       <div class="card-actions mt-4">
         <button type="submit" class="btn btn-primary">{% if object %}Save changes{% else %}Add product{% endif %}</button>
-        <a href="{% url 'dashboard:product_list' %}" class="btn btn-ghost">Cancel</a>
+        <a href="{{ back_url }}" class="btn btn-ghost">Cancel</a>
       </div>
     </div>
   </form>

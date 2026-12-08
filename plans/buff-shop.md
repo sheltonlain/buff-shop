@@ -215,10 +215,10 @@ The `/admin/` home shows summary cards for total revenue (sum of non-cancelled o
 
 ### Acceptance criteria
 
-- [ ] Revenue excludes cancelled orders
-- [ ] Top 5 is ranked by quantity from non-cancelled orders and handles fewer than 5 products
-- [ ] The low-stock list includes active products with stock under 5 and excludes archived ones
-- [ ] Unit tests cover each calculation against known fixtures
+- [x] Revenue excludes cancelled orders
+- [x] Top 5 is ranked by quantity from non-cancelled orders and handles fewer than 5 products
+- [x] The low-stock list includes active products with stock under 5 and excludes archived ones
+- [x] Unit tests cover each calculation against known fixtures
 
 ---
 

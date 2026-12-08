@@ -1,14 +1,74 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Dashboard · Buff Shop{% endblock %}
 {% block dashboard_content %}
-<h1 class="text-3xl font-bold mb-4">Admin dashboard</h1>
-<div class="card bg-base-100 shadow">
-  <div class="card-body">
-    <p>Welcome, {{ user.get_full_name|default:user.username }}. Store analytics will appear here.</p>
-    <div class="card-actions">
-      <a href="{% url 'dashboard:product_list' %}" class="btn btn-primary btn-sm">Manage products</a>
-      <a href="{% url 'dashboard:category_list' %}" class="btn btn-outline btn-sm">Manage categories</a>
-    </div>
+<div class="mb-4">
+  <h1 class="text-3xl font-bold">Store overview</h1>
+  <p class="text-base-content/70 text-sm">Welcome, {{ user.get_full_name|default:user.username }}. Revenue and best-sellers leave out cancelled orders. Open a product to see its details, or set its stock right here.</p>
+</div>
+
+<div class="stats stats-vertical sm:stats-horizontal w-full bg-base-100 shadow mb-6">
+  <div class="stat">
+    <div class="stat-title">Total revenue</div>
+    <div class="stat-value text-primary" data-testid="revenue">${{ revenue|floatformat:"2g" }}</div>
+    <div class="stat-desc">From non-cancelled orders</div>
   </div>
+  <div class="stat">
+    <div class="stat-title">Total orders</div>
+    <div class="stat-value" data-testid="order-count">{{ order_count }}</div>
+    <div class="stat-desc"><a href="{% url 'dashboard:order_list' %}?next={{ request.path|urlencode }}" class="link">View all orders</a></div>
+  </div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="card bg-base-100 shadow" aria-labelledby="top-sellers-heading">
+    <div class="card-body">
+      <h2 id="top-sellers-heading" class="card-title">Top 5 best-sellers</h2>
+      {% if top_sellers %}
+        <table class="table">
+          <thead><tr><th>#</th><th>Product</th><th class="text-right">Sold</th></tr></thead>
+          <tbody>
+            {% for row in top_sellers %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><a href="{% url 'dashboard:product_edit' row.product_id %}?next={{ request.path|urlencode }}" class="link link-hover font-medium">{{ row.name }}</a></td>
+                <td class="text-right font-semibold">{{ row.quantity_sold }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-base-content/70">No sales yet.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="low-stock" class="card bg-base-100 shadow scroll-mt-4" aria-labelledby="low-stock-heading">
+    <div class="card-body">
+      <h2 id="low-stock-heading" class="card-title">Low stock <span class="text-sm font-normal text-base-content/70">(fewer than {{ low_stock_threshold }})</span></h2>
+      {# Stock feedback shows here, where the redirect lands, not at the top of the page. #}
+      {% include "partials/messages.html" with only_tag=inline_message_tag %}
+      {% if low_stock %}
+        <ul class="divide-y divide-base-200">
+          {% for product in low_stock %}
+            <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div class="min-w-0">
+                <a href="{% url 'dashboard:product_edit' product.pk %}?next={{ request.path|urlencode }}" class="link link-hover font-medium">{{ product.name }}</a>
+                <p class="text-xs text-base-content/70">{{ product.category.name }}</p>
+                <div class="mt-1">{% include "catalog/partials/availability_badge.html" %}</div>
+              </div>
+              <form method="post" action="{% url 'dashboard:product_stock' product.pk %}" class="join">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#low-stock">
+                <label class="sr-only" for="stock-{{ product.pk }}">Stock for {{ product.name }}</label>
+                <input id="stock-{{ product.pk }}" type="number" name="stock" min="0" step="1" required value="{{ product.stock }}" class="input input-sm join-item w-20">
+                <button type="submit" class="btn btn-sm btn-primary join-item">Set stock</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-base-content/70">Every active product has at least {{ low_stock_threshold }} in stock.</p>
+      {% endif %}
+    </div>
+  </section>
 </div>
 {% endblock %}

@@ -56,3 +56,25 @@ def set_product_active(product, active):
     """
     product.is_active = active
     product.save(update_fields=["is_active", "updated_at"])
+
+
+class StockError(ValueError):
+    """A stock count staff entered that can't be saved."""
+
+
+# PositiveIntegerField's range that every database backend supports.
+MAX_STOCK = 2_147_483_647
+
+
+def set_product_stock(product, stock):
+    """Set `product`'s shelf count to `stock` after a restock or count.
+
+    Raises StockError for a negative or impossibly large count; the product is left
+    unchanged.
+    """
+    if stock < 0:
+        raise StockError("Stock can't be negative.")
+    if stock > MAX_STOCK:
+        raise StockError("Stock is too large.")
+    product.stock = stock
+    product.save(update_fields=["stock", "updated_at"])

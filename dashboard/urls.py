@@ -11,6 +11,7 @@ urlpatterns = [
     path("products/<int:pk>/edit/", views.ProductUpdateView.as_view(), name="product_edit"),
     path("products/<int:pk>/archive/", views.ProductArchiveView.as_view(), name="product_archive"),
     path("products/<int:pk>/restore/", views.ProductRestoreView.as_view(), name="product_restore"),
+    path("products/<int:pk>/stock/", views.ProductStockView.as_view(), name="product_stock"),
     path("products/<int:pk>/delete/", views.ProductDeleteView.as_view(), name="product_delete"),
     path("categories/", views.CategoryListView.as_view(), name="category_list"),
     path("categories/new/", views.CategoryCreateView.as_view(), name="category_create"),
