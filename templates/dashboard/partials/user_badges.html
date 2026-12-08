@@ -1,0 +1,4 @@
+<div class="flex flex-wrap gap-1">
+  {% if account.is_staff %}<span class="badge badge-primary">Staff</span>{% else %}<span class="badge badge-ghost">Customer</span>{% endif %}
+  {% if account.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-error">Disabled</span>{% endif %}
+</div>

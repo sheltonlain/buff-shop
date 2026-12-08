@@ -21,4 +21,10 @@ urlpatterns = [
     path("orders/<int:pk>/advance/", views.OrderAdvanceView.as_view(), name="order_advance"),
     path("orders/<int:pk>/cancel/", views.OrderCancelView.as_view(), name="order_cancel"),
     path("pickup/", views.PickupVerifyView.as_view(), name="pickup"),
+    path("users/", views.UserListView.as_view(), name="user_list"),
+    path(
+        "users/<int:pk>/toggle-active/",
+        views.UserToggleActiveView.as_view(),
+        name="user_toggle_active",
+    ),
 ]

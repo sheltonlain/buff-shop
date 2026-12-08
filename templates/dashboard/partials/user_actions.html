@@ -1,0 +1,16 @@
+{# Enable/disable toggle for one account. Staff can't disable themselves, so no button on their own row. #}
+<div class="flex justify-end">
+  {% if account.pk == user.pk %}
+    <span class="text-sm text-base-content/60">This is you</span>
+  {% else %}
+    <form method="post" action="{% url 'dashboard:user_toggle_active' account.pk %}"
+          {% if account.is_active %}onsubmit="return confirm('Disable {{ account.username|escapejs }}? They will not be able to log in.');"{% endif %}>
+      {% csrf_token %}
+      {% if account.is_active %}
+        <button type="submit" class="btn btn-sm btn-ghost text-error">Disable</button>
+      {% else %}
+        <button type="submit" class="btn btn-sm btn-outline btn-success">Enable</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</div>

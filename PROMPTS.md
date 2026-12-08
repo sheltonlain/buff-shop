@@ -30,6 +30,49 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 9: admin user management
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 9`
+2. `go ahead`: approved the three TDD behaviours (the toggle flips
+   `is_active` and changes who can log in; staff can't disable their own
+   account; the toggle is staff-only and POST-only).
+3. `go ahead`: approved the RED toggle test.
+4. `go ahead`: moved on to the self-disable behaviour.
+5. `yes`: approved the RED self-disable test.
+6. `go ahead`: moved on to the access-control behaviour.
+7. `go ahead`: proceeded with the rest of the phase (user list page, nav tab).
+8. `Manual verification checks out. When I clicked disable/enable and it went
+   through, I was taken back to the very top of the page. Is there a way we
+   can fix this?`
+9. `works now, go ahead`
+10. `add it and go ahead`: accepted the suggested CLAUDE.md line on user
+    toggling and row anchors.
+
+### Summary
+- **Outcome:** Built Phase 9. `toggle_user_active(user, by=...)` in
+  `accounts/services.py` flips `is_active` and raises `AccountError` when
+  staff target their own account. The staff page at `/admin/users/` lists
+  every account with username, name, email, Staff/Customer and
+  Active/Disabled badges, and a POST-only Disable/Enable button (none on your
+  own row). A Users tab was added to the dashboard navigation. The toggle
+  redirects back to the row's `#user-<pk>` anchor and `:target` highlights
+  it. No disabled customer was added to the seed, since Phase 12 needs
+  exactly two customers. 178 tests pass; Ruff clean.
+- **Deviations:** The user asked a follow-up after manual verification: the
+  toggle jumped back to the top of the page. Claude fixed it with a fragment
+  redirect, which meant merging the separate phone-card and desktop-table
+  markup into one responsive list so each anchor is unique.
+- **Sideways:** The access-control test passed on first run because the
+  scaffolding already reused `StaffRequiredMixin` and POST-only views, so it
+  was never a true RED; Claude showed it could fail by temporarily removing
+  each guard, then restored `views.py`. Claude first used a non-existent
+  DaisyUI class (`md:card-none`) in the merged list and removed it before the
+  user's re-check. The product list's archive buttons still jump to the top;
+  that was left out of scope.
+
+---
+
 ## 2026-12-07 — Phase 8: pickup verification
 
 ### Prompts

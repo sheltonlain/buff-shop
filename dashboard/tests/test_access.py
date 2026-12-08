@@ -140,6 +140,7 @@ def test_dashboard_navigation_links_every_section(client, staff):
         "dashboard:category_list",
         "dashboard:order_list",
         "dashboard:pickup",
+        "dashboard:user_list",
     ]
     for name in names:
         assert reverse(name) in content

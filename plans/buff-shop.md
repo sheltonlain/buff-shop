@@ -199,9 +199,9 @@ The staff user list shows username, name, email, staff flag, and active status, 
 
 ### Acceptance criteria
 
-- [ ] All registered users are listed
-- [ ] The toggle flips `is_active`. A disabled user's login fails and a re-enabled user can log in again.
-- [ ] Toggling is POST-only and staff-only (tested)
+- [x] All registered users are listed
+- [x] The toggle flips `is_active`. A disabled user's login fails and a re-enabled user can log in again.
+- [x] Toggling is POST-only and staff-only (tested)
 
 ---
 

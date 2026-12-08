@@ -8,6 +8,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
+from accounts.models import User
+from accounts.services import AccountError, toggle_user_active
 from catalog.models import Category, Product
 from catalog.services import delete_category, delete_product, set_product_active
 from orders.models import Order, OrderItem
@@ -291,3 +293,32 @@ class PickupVerifyView(StaffRequiredMixin, View):
             name = order.customer.get_full_name() or order.customer.username
             messages.success(request, f"{order.number} picked up by {name}.")
         return redirect(f"{reverse('dashboard:pickup')}?{urlencode({'code': order.passcode})}")
+
+
+# --- Users ------------------------------------------------------------------
+
+
+class UserListView(StaffRequiredMixin, ListView):
+    """Every registered account, staff first, then by username."""
+
+    template_name = "dashboard/user_list.html"
+    context_object_name = "users"
+    queryset = User.objects.order_by("-is_staff", "username")
+
+
+class UserToggleActiveView(StaffRequiredMixin, View):
+    """POST-only: disable an active account or re-enable a disabled one."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+        try:
+            toggle_user_active(user, by=request.user)
+        except AccountError as error:
+            messages.error(request, str(error))
+        else:
+            state = "Re-enabled" if user.is_active else "Disabled"
+            messages.success(request, f"{state} {user.username}.")
+        # Land back on the row that was toggled, not the top of the list.
+        return redirect(f"{reverse('dashboard:user_list')}#user-{user.pk}")
