@@ -2,10 +2,6 @@
 
 > Source PRD: `prd/buff-shop.md`
 
-> **Reminder:** `README.md` is still a placeholder. Write it once Phase 12 is
-> complete (setup steps, `.env` setup, demo logins, LAN serving for QR demos,
-> manual test checklist).
-
 ## Architectural decisions
 
 Durable decisions that apply across all phases:
@@ -248,7 +244,7 @@ Bring the seed command up to the full PRD spec: 1 admin, 2 customers, at least 6
 
 ### Acceptance criteria
 
-- [ ] On a fresh database, the seed command produces exactly the PRD-specified demo data and can be rerun safely
-- [ ] The end-to-end journey test passes
-- [ ] The full test suite and Ruff pass
-- [ ] Following the README from a clean checkout gets a working app with demo logins
+- [x] On a fresh database, the seed command produces exactly the PRD-specified demo data and can be rerun safely
+- [x] The end-to-end journey test passes
+- [x] The full test suite and Ruff pass
+- [x] Following the README from a clean checkout gets a working app with demo logins

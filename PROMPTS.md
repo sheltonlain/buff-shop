@@ -30,6 +30,43 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Phase 12: final seed data, end-to-end test, and README
+
+### Prompts
+1. `/implement @prd/buff-shop.md @plans/buff-shop.md Implement phase 12`
+2. `I want to have a good amount of seeded data so that I can best showcase my
+   application in a video demonstration. What are your recommendations for
+   that? The rest sounds good`: accepted that the phase had no TDD candidates
+   and asked for richer demo data.
+3. `Let's add more categories as well. What are the pros and cons of adding the
+   default flag vs changing this new set to the default?`
+4. `yes, go with option 1 and those categories. Let's be sure to add
+   instructions on how to seed the larger set as well.`
+5. `The checks pass`: confirmed the manual verification.
+6. `yes, add it and remove the note, then commit and push`: approved the
+   CLAUDE.md seed note, removing the plan's stale README reminder, and the
+   commit and push.
+
+### Summary
+- **Outcome:** Plain `seed` stays exactly the PRD set; a new test pins it to
+  five orders, one per status. `seed --showcase` (data in
+  `dashboard/management/commands/_showcase_data.py`) adds six customers (henry
+  disabled), three categories (School Supplies, Dorm & Gifts, Lab & Studio),
+  17 products (a last-unit item, sold-out and never-ordered ones), and 26 fixed
+  orders over 30 days with a tie-free top 5. Plain `seed` after a showcase run
+  removes the showcase records again. Added the end-to-end journey test
+  (`orders/tests/test_journey.py`) and wrote the README: setup, `.env`, both
+  seed sets, demo logins, LAN QR scanning, tests, and a 12-step manual
+  checklist. 213 tests and Ruff pass.
+- **Deviations:** The user asked for a richer demo seed beyond the PRD. Of the
+  two options offered (a `--showcase` flag versus enlarging the default and
+  rewording the PRD), they chose the recommended flag, and added extra
+  categories, which I had suggested keeping optional.
+- **Sideways:** Nothing significant. Showcase analytics were checked in a
+  throwaway test rather than against the user's dev database.
+
+---
+
 ## 2026-12-07 — Phase 11: admin reminder bar
 
 ### Prompts

@@ -12,9 +12,11 @@ from accounts.models import User
 from cart.models import CartItem
 from cart.services import add_to_cart
 from catalog.factories import CategoryFactory, ProductFactory
-from catalog.models import Product
+from catalog.models import Category, Product
 from orders.factories import OrderFactory, OrderItemFactory
 from orders.models import Order
+
+from ._showcase_data import DISABLED_USERS, SHOWCASE_ORDERS, SHOWCASE_PRODUCTS, SHOWCASE_USERS
 
 ADMIN_PASSWORD = "BuffAdmin!2026"
 CUSTOMER_PASSWORD = "BuffShop!2026"
@@ -102,25 +104,57 @@ DEMO_ORDERS = [
 
 
 class Command(BaseCommand):
-    help = "Create (or reset) Buff Shop demo data."
+    help = (
+        "Create (or reset) Buff Shop demo data. Plain `seed` builds the PRD set; "
+        "`seed --showcase` adds a fuller store for video demos."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--showcase",
+            action="store_true",
+            help="Add extra customers, categories, products, and a month of orders.",
+        )
 
     @transaction.atomic
-    def handle(self, *args, **options):
-        self.seed_users()
-        self.seed_catalog()
+    def handle(self, *args, showcase=False, **options):
+        users, products, orders = DEMO_USERS, DEMO_PRODUCTS, DEMO_ORDERS
+        if showcase:
+            users = users + [
+                (username, first, last, False, CUSTOMER_PASSWORD)
+                for username, first, last in SHOWCASE_USERS
+            ]
+            products = merge_catalogs(products, SHOWCASE_PRODUCTS)
+            orders = orders + SHOWCASE_ORDERS
+
+        self.clear_orders()
+        self.seed_users(users)
+        self.seed_catalog(products)
+        if not showcase:
+            self.remove_showcase_extras()
         self.seed_carts()
-        self.seed_orders()
+        self.seed_orders(orders)
 
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
+        if showcase:
+            self.stdout.write("  Showcase set: extra customers, categories, and a month of orders.")
         self.stdout.write(f"  Admin:     admin / {ADMIN_PASSWORD}")
-        self.stdout.write(f"  Customers: alice, ben / {CUSTOMER_PASSWORD}")
+        customers = [u[0] for u in users if not u[3] and u[0] not in DISABLED_USERS]
+        self.stdout.write(f"  Customers: {', '.join(customers)} / {CUSTOMER_PASSWORD}")
+        if showcase:
+            self.stdout.write(f"  Disabled:  {', '.join(sorted(DISABLED_USERS))} (cannot log in)")
         for order in Order.objects.filter(status=Order.Status.READY):
             self.stdout.write(
                 f"  Ready for pickup: {order.number}, passcode {order.passcode_display}"
             )
 
-    def seed_users(self):
-        for username, first, last, is_staff, password in DEMO_USERS:
+    def clear_orders(self):
+        """Delete every demo and showcase customer's orders; seed_orders recreates them."""
+        usernames = {u[0] for u in DEMO_USERS} | {u[0] for u in SHOWCASE_USERS}
+        Order.objects.filter(customer__username__in=usernames).delete()
+
+    def seed_users(self, users):
+        for username, first, last, is_staff, password in users:
             factory = StaffFactory if is_staff else UserFactory
             user = factory(username=username)
             user.first_name = first
@@ -128,16 +162,16 @@ class Command(BaseCommand):
             user.email = f"{username}@buffshop.example"
             user.is_staff = is_staff
             user.is_superuser = is_staff  # lets the demo admin use /django-admin/
-            user.is_active = True
+            user.is_active = username not in DISABLED_USERS
             user.set_password(password)
             user.save()
 
-    def seed_catalog(self):
-        demo_names = [product[0] for products in DEMO_PRODUCTS.values() for product in products]
+    def seed_catalog(self, catalog):
+        demo_names = [product[0] for products in catalog.values() for product in products]
         # Anything else active (a renamed demo product, or one staff added) is archived
         # so the catalog matches the demo set. Archived, not deleted: it may have orders.
         Product.objects.filter(is_active=True).exclude(name__in=demo_names).update(is_active=False)
-        for category_name, products in DEMO_PRODUCTS.items():
+        for category_name, products in catalog.items():
             category = CategoryFactory(name=category_name)
             for name, price, stock, description in products:
                 product = Product.objects.filter(name=name).first() or ProductFactory(
@@ -150,6 +184,19 @@ class Command(BaseCommand):
                 product.is_active = name not in ARCHIVED_PRODUCTS
                 product.save()
 
+    def remove_showcase_extras(self):
+        """Take a store seeded with --showcase back to the PRD set.
+
+        Showcase customers go (their orders are already cleared). Showcase products and
+        categories are deleted unless something else still uses them, such as an order
+        placed during a demo by a newly registered customer; those stay archived.
+        """
+        User.objects.filter(username__in=[u[0] for u in SHOWCASE_USERS]).delete()
+        names = [p[0] for products in SHOWCASE_PRODUCTS.values() for p in products]
+        Product.objects.filter(name__in=names, order_items__isnull=True).delete()
+        extra_categories = set(SHOWCASE_PRODUCTS) - set(DEMO_PRODUCTS)
+        Category.objects.filter(name__in=extra_categories, products__isnull=True).delete()
+
     def seed_carts(self):
         for username, lines in DEMO_CARTS.items():
             user = User.objects.get(username=username)
@@ -157,11 +204,9 @@ class Command(BaseCommand):
             for product_name, quantity in lines:
                 add_to_cart(user, Product.objects.get(name=product_name), quantity)
 
-    def seed_orders(self):
-        demo_customers = User.objects.filter(username__in={order[0] for order in DEMO_ORDERS})
-        Order.objects.filter(customer__in=demo_customers).delete()
+    def seed_orders(self, orders):
         now = timezone.now()
-        for username, status, days_ago, lines in DEMO_ORDERS:
+        for username, status, days_ago, lines in orders:
             products = [(Product.objects.get(name=name), qty) for name, qty in lines]
             order = OrderFactory(
                 customer=User.objects.get(username=username),
@@ -173,3 +218,12 @@ class Command(BaseCommand):
             # created_at is auto_now_add, so backdate it with an update.
             placed = now - timedelta(days=days_ago, hours=len(lines))
             Order.objects.filter(pk=order.pk).update(created_at=placed, updated_at=placed)
+
+
+def merge_catalogs(*catalogs):
+    """Combine {category: [products]} dicts, keeping category order."""
+    merged = {}
+    for catalog in catalogs:
+        for category, products in catalog.items():
+            merged.setdefault(category, []).extend(products)
+    return merged
