@@ -1,0 +1,17 @@
+{# Order progress tracker. Needs `order`. Cancelled orders get a notice instead. #}
+{% with steps=order.progress_steps %}
+{% if steps %}
+  <ol class="steps steps-vertical w-full rounded-box bg-base-100 px-4 py-2 shadow sm:steps-horizontal sm:py-4" aria-label="Order progress">
+    {% for step in steps %}
+      <li class="step {% if step.done %}step-primary{% endif %} {% if step.current %}font-semibold{% else %}text-base-content/70{% endif %}"
+          {% if step.done and not step.current %}data-content="✓"{% endif %}
+          {% if step.current %}aria-current="step"{% endif %}>{{ step.label }}</li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <div class="flex items-center gap-3 rounded-box border border-error/30 bg-error/10 p-4 text-error">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span class="font-medium">This order was cancelled.</span>
+  </div>
+{% endif %}
+{% endwith %}

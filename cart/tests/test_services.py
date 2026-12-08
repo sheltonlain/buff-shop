@@ -10,6 +10,7 @@ from cart.services import (
     cart_items,
     cart_subtotal,
     remove_from_cart,
+    set_cart_quantity,
     set_quantity,
 )
 from catalog.factories import ProductFactory
@@ -97,3 +98,46 @@ def test_cart_line_flags_problems_that_checkout_would_reject():
     assert "Only 1 left" in CartItemFactory(product__stock=1, quantity=2).problem
     assert "Out of stock" in CartItemFactory(product__stock=0).problem
     assert "No longer sold" in CartItemFactory(product__is_active=False).problem
+
+
+# --- set_cart_quantity (typed quantities) ----------------------------------------------
+
+
+@pytest.mark.django_db
+def test_set_cart_quantity_sets_an_exact_total_creating_the_line_if_needed(customer):
+    product = ProductFactory(stock=10)
+
+    assert set_cart_quantity(customer, product, 4).quantity == 4
+    assert set_cart_quantity(customer, product, 2).quantity == 2
+    assert cart_items(customer).get().quantity == 2
+
+
+@pytest.mark.django_db
+def test_set_cart_quantity_caps_at_stock(customer):
+    product = ProductFactory(stock=3)
+    assert set_cart_quantity(customer, product, 99).quantity == 3
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("quantity", [0, -2])
+def test_set_cart_quantity_below_one_removes_the_line(customer, quantity):
+    line = CartItemFactory(user=customer, quantity=2)
+    assert set_cart_quantity(customer, line.product, quantity) is None
+    assert not cart_items(customer).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("fields", [{"stock": 0}, {"is_active": False}])
+def test_set_cart_quantity_refuses_to_add_unavailable_products(customer, fields):
+    product = ProductFactory(**fields)
+    with pytest.raises(CartError):
+        set_cart_quantity(customer, product, 1)
+    assert not cart_items(customer).exists()
+
+
+@pytest.mark.django_db
+def test_set_cart_quantity_can_still_lower_an_archived_line(customer):
+    line = CartItemFactory(user=customer, quantity=3, product__stock=10)
+    line.product.is_active = False
+    line.product.save()
+    assert set_cart_quantity(customer, line.product, 1).quantity == 1

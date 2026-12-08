@@ -1,7 +1,8 @@
 """Django settings for Buff Shop.
 
 SECRET_KEY, DEBUG, and ALLOWED_HOSTS come from the environment, loaded from
-a `.env` file at the project root (see `.env.example`).
+a `.env` file at the project root (see `.env.example`), as do the optional
+STORE_LOCATION and STORE_HOURS shown in the footer.
 """
 
 from pathlib import Path
@@ -13,12 +14,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
+    STORE_LOCATION=(str, "Pickup counter, campus bookstore"),
+    STORE_HOURS=(list, ["Mon–Fri 8 AM – 6 PM", "Sat 10 AM – 4 PM", "Sun closed"]),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+
+# Where and when orders are collected, shown in the site footer.
+STORE_LOCATION = env("STORE_LOCATION")
+STORE_HOURS = env("STORE_HOURS")
 
 
 INSTALLED_APPS = [
@@ -61,6 +68,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "cart.context_processors.cart",
+                "config.context_processors.store",
             ],
         },
     },

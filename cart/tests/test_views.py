@@ -335,3 +335,111 @@ def test_anonymous_minus_redirects_to_login(client):
     product = ProductFactory()
     response = client.post(decrement_url(product))
     assert response.url.startswith(reverse("accounts:login"))
+
+
+# --- Typed quantities -------------------------------------------------------------------
+
+
+def set_url(product):
+    return reverse("cart:set", args=[product.pk])
+
+
+@pytest.mark.django_db
+def test_stepper_has_a_typed_quantity_box(shopper, customer):
+    line = CartItemFactory(user=customer, quantity=2, product__stock=10)
+    detail = shopper.get(line.product.get_absolute_url()).content.decode()
+    assert set_url(line.product) in detail
+    assert f'id="cart-qty-{line.product.pk}" type="number" name="quantity" value="2"' in detail
+
+
+@pytest.mark.django_db
+def test_htmx_typed_quantity_sets_the_total(shopper, customer):
+    line = CartItemFactory(user=customer, quantity=1, product__stock=10)
+
+    response = shopper.post(set_url(line.product), {"quantity": "6"}, headers=HTMX)
+
+    assert response.context["product"].cart_quantity == 6
+    assert response.context["notice"] == ""
+    assert 'hx-swap-oob="innerHTML:.cart-count"' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_htmx_typed_quantity_over_stock_is_capped_with_a_notice(shopper, customer):
+    line = CartItemFactory(user=customer, quantity=1, product__name="Buff Tee", product__stock=4)
+
+    response = shopper.post(set_url(line.product), {"quantity": "50"}, headers=HTMX)
+
+    assert "Only 4 of Buff Tee in stock. Your cart has 4." in response.content.decode()
+    line.refresh_from_db()
+    assert line.quantity == 4
+
+
+@pytest.mark.django_db
+def test_htmx_typed_zero_removes_and_shows_add_to_cart(shopper, customer):
+    line = CartItemFactory(user=customer, quantity=3, product__stock=10)
+
+    content = shopper.post(set_url(line.product), {"quantity": "0"}, headers=HTMX).content.decode()
+
+    assert "Add to cart" in content
+    assert not customer.cart_items.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("value", ["", "two", "1.5"])
+def test_htmx_typed_junk_leaves_the_cart_alone(shopper, customer, value):
+    line = CartItemFactory(user=customer, quantity=3, product__stock=10)
+
+    response = shopper.post(set_url(line.product), {"quantity": value}, headers=HTMX)
+
+    assert "Please enter a whole number." in response.content.decode()
+    line.refresh_from_db()
+    assert line.quantity == 3
+
+
+@pytest.mark.django_db
+def test_typed_quantity_without_htmx_redirects_back_with_a_message(shopper, customer):
+    line = CartItemFactory(user=customer, quantity=1, product__name="Buff Tee", product__stock=10)
+    next_url = line.product.get_absolute_url()
+
+    response = shopper.post(set_url(line.product), {"quantity": "3", "next": next_url}, follow=True)
+
+    assert response.redirect_chain[-1][0] == next_url
+    assert "Your cart has 3 of Buff Tee." in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_anonymous_typed_quantity_redirects_to_login(client):
+    product = ProductFactory()
+    response = client.post(set_url(product), {"quantity": "2"})
+    assert response.url.startswith(reverse("accounts:login"))
+
+
+@pytest.mark.django_db
+def test_detail_add_to_cart_takes_a_typed_quantity(shopper, customer):
+    product = ProductFactory(stock=10)
+    detail = shopper.get(product.get_absolute_url()).content.decode()
+    assert f'id="add-qty-{product.pk}"' in detail
+
+    shopper.post(add_url(product), {"quantity": "3"}, headers=HTMX)
+
+    assert customer.cart_items.get().quantity == 3
+
+
+@pytest.mark.django_db
+def test_catalog_cards_keep_a_plain_add_to_cart(shopper):
+    product = ProductFactory(stock=10)
+    listing = shopper.get(reverse("catalog:product_list")).content.decode()
+    assert f'id="add-qty-{product.pk}"' not in listing
+
+
+@pytest.mark.django_db
+def test_cart_page_minus_and_plus_post_the_new_total(shopper, customer):
+    line = CartItemFactory(user=customer, quantity=3, product__stock=3)
+
+    content = shopper.get(CART_URL).content.decode()
+
+    assert 'name="quantity" value="2"' in content  # −
+    assert 'name="quantity" value="4"' in content  # +, disabled at the stock limit
+    assert 'title="No more in stock"' in content
+    response = shopper.post(update_url(line.product), {"quantity": "2"}, headers=HTMX)
+    assert response.context["cart_count"] == 2

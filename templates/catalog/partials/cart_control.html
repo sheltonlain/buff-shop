@@ -1,8 +1,9 @@
 {% comment %}
 Cart control for one product. States:
-  in your cart  -> [−] qty [+]   (+ disabled at the stock limit; − at 1 removes it)
+  in your cart  -> [−] [qty] [+]  (+ disabled at the stock limit; − at 1 removes it;
+                   typing a number sets it, 0 removes it, more than stock is capped)
   sold out      -> disabled Add to cart
-  logged in     -> Add to cart
+  logged in     -> Add to cart (the detail page also has a quantity box)
   anonymous     -> Add to cart link to login, then back here
 HTMX swaps this whole block in place, so the page never jumps. Without JS the forms
 fall back to a normal POST and redirect back to `next`.
@@ -11,16 +12,23 @@ fall back to a normal POST and redirect back to `next`.
 <div class="cart-control w-full {% if not compact %}sm:w-auto{% endif %}">
   {% if user.is_authenticated and product.cart_quantity %}
     <div class="flex items-center gap-2 {% if compact %}justify-between{% endif %}">
-      <div class="flex items-center gap-2" role="group" aria-label="{{ product.name }} in your cart">
+      <div class="flex items-center gap-1" role="group" aria-label="{{ product.name }} in your cart">
         <form method="post" action="{% url 'cart:decrement' product.pk %}"
               hx-post="{% url 'cart:decrement' product.pk %}" hx-target="closest .cart-control" hx-swap="outerHTML">
           {% include "catalog/partials/cart_control_fields.html" %}
           <button type="submit" class="btn btn-primary btn-square {% if compact %}btn-sm{% endif %}"
                   aria-label="{% if product.cart_quantity == 1 %}Remove {{ product.name }} from cart{% else %}One fewer {{ product.name }}{% endif %}">&minus;</button>
         </form>
-        <span class="min-w-8 text-center font-semibold" aria-live="polite">
-          {{ product.cart_quantity }}<span class="sr-only"> in your cart</span>
-        </span>
+        <form method="post" action="{% url 'cart:set' product.pk %}"
+              hx-post="{% url 'cart:set' product.pk %}" hx-trigger="change, submit" hx-sync="this:replace"
+              hx-target="closest .cart-control" hx-swap="outerHTML" novalidate>
+          {% include "catalog/partials/cart_control_fields.html" %}
+          <label for="cart-qty-{{ product.pk }}" class="sr-only">Quantity of {{ product.name }} in your cart</label>
+          <input id="cart-qty-{{ product.pk }}" type="number" name="quantity" value="{{ product.cart_quantity }}"
+                 min="0" max="{{ product.stock }}" step="1" inputmode="numeric"
+                 class="input qty-input text-center font-semibold {% if compact %}input-sm w-12{% else %}w-16{% endif %}">
+        </form>
+        <span class="sr-only" aria-live="polite">{{ product.cart_quantity }} in your cart</span>
         <form method="post" action="{% url 'cart:add' product.pk %}"
               hx-post="{% url 'cart:add' product.pk %}" hx-target="closest .cart-control" hx-swap="outerHTML">
           {% include "catalog/partials/cart_control_fields.html" %}
@@ -37,7 +45,17 @@ fall back to a normal POST and redirect back to `next`.
     <form method="post" action="{% url 'cart:add' product.pk %}"
           hx-post="{% url 'cart:add' product.pk %}" hx-target="closest .cart-control" hx-swap="outerHTML">
       {% include "catalog/partials/cart_control_fields.html" %}
-      <button type="submit" class="btn btn-primary w-full {% if compact %}btn-sm{% else %}sm:w-auto{% endif %}">Add to cart</button>
+      {% if compact %}
+        <button type="submit" class="btn btn-primary btn-sm w-full">Add to cart</button>
+      {% else %}
+        <div class="flex items-center gap-2">
+          <label for="add-qty-{{ product.pk }}" class="text-sm">Qty</label>
+          <input id="add-qty-{{ product.pk }}" type="number" name="quantity" value="1"
+                 min="1" max="{{ product.stock }}" step="1" inputmode="numeric"
+                 class="input qty-input w-16 text-center">
+          <button type="submit" class="btn btn-primary flex-1 sm:flex-none">Add to cart</button>
+        </div>
+      {% endif %}
     </form>
   {% else %}
     <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-full {% if compact %}btn-sm{% else %}sm:w-auto{% endif %}">Add to cart</a>

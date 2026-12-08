@@ -2,30 +2,46 @@
 {% block title %}Shop · Buff Shop{% endblock %}
 {% block content %}
 <div class="mb-6 flex flex-col gap-4">
-  <div>
-    <h1 class="text-3xl font-bold">Shop</h1>
-    <p class="text-base-content/70">Textbooks, Buff apparel, and devices. Order online, pay and pick up in store.</p>
-  </div>
+  <section class="relative overflow-hidden rounded-box border-b-4 border-secondary bg-primary px-6 py-8 text-primary-content shadow sm:px-8">
+    {# Decorative gold rings; aria-hidden so screen readers skip them. #}
+    <div class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full border-[16px] border-secondary/25" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full border-[10px] border-secondary/15" aria-hidden="true"></div>
+    <div class="relative max-w-xl">
+      <p class="text-sm font-semibold uppercase tracking-widest text-secondary">Campus bookstore</p>
+      <h1 class="mt-1 text-3xl font-bold sm:text-4xl">Shop</h1>
+      <p class="mt-2 text-primary-content/85">Textbooks, Buff apparel, and devices. Order online, pay and pick up in store.</p>
+    </div>
+  </section>
 
-  <form method="get" action="{% url 'catalog:product_list' %}" role="search"
+  {# Filters land on #filters, so changing category or searching keeps the results in view. #}
+  <div id="filters" class="flex scroll-mt-4 flex-col gap-4">
+  <form method="get" action="{% url 'catalog:product_list' %}#filters" role="search"
         class="flex flex-col gap-2 rounded-box bg-base-100 p-3 shadow sm:flex-row sm:items-center">
     <label class="input w-full sm:flex-1">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
       <input type="search" name="q" value="{{ query }}" placeholder="Search products" aria-label="Search products">
     </label>
-    <select name="category" class="select w-full sm:w-52" aria-label="Category">
-      <option value="">All categories</option>
-      {% for category in categories %}
-        <option value="{{ category.pk }}" {% if category == selected_category %}selected{% endif %}>{{ category.name }}</option>
-      {% endfor %}
-    </select>
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.pk }}">{% endif %}
     <div class="flex gap-2">
       <button type="submit" class="btn btn-primary flex-1 sm:flex-none">Search</button>
       {% if query or selected_category %}
-        <a href="{% url 'catalog:product_list' %}" class="btn btn-ghost flex-1 sm:flex-none">Clear</a>
+        <a href="{% url 'catalog:product_list' %}#filters" class="btn btn-ghost flex-1 sm:flex-none">Clear</a>
       {% endif %}
     </div>
   </form>
+
+  {# Category chips keep the current search. #}
+  <nav aria-label="Categories" class="flex flex-wrap gap-2">
+    <a href="{% url 'catalog:product_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}#filters"
+       class="btn btn-sm rounded-full {% if selected_category %}btn-ghost bg-base-100{% else %}btn-primary{% endif %}"
+       {% if not selected_category %}aria-current="page"{% endif %}>All</a>
+    {% for category in categories %}
+      <a href="{% url 'catalog:product_list' %}?{% if query %}q={{ query|urlencode }}&amp;{% endif %}category={{ category.pk }}#filters"
+         class="btn btn-sm rounded-full {% if category == selected_category %}btn-primary{% else %}btn-ghost bg-base-100{% endif %}"
+         {% if category == selected_category %}aria-current="page"{% endif %}>{{ category.name }}</a>
+    {% endfor %}
+  </nav>
+  </div>
 
   {% if query or selected_category %}
     <p class="text-sm text-base-content/70">
@@ -60,9 +76,11 @@
     {% endfor %}
   </ul>
 {% else %}
-  <div class="rounded-box bg-base-100 p-10 text-center shadow">
-    <p class="text-lg font-semibold">No products found.</p>
-    <p class="text-base-content/70">Try a different search or category.</p>
-  </div>
+  {% url 'catalog:product_list' as catalog_url %}
+  {% if query or selected_category %}
+    {% include "partials/empty_state.html" with icon="search" title="No products found." text="Nothing matches that search. Try other words or another category." action_url=catalog_url|add:"#filters" action_label="Clear filters" %}
+  {% else %}
+    {% include "partials/empty_state.html" with icon="search" title="No products found." text="The shelves are empty right now. Check back soon." %}
+  {% endif %}
 {% endif %}
 {% endblock %}

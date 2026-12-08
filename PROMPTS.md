@@ -30,6 +30,68 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — UI polish: status tracker, fonts, navbar, catalog, cart, footer, auth pages
+
+### Prompts
+1. `What UI changes can we make to the website to improve its overall look?`
+2. `Start with 1-4`: status tracker, typography, navbar brand/active state/cart
+   icon, and message alerts with icons and dismiss.
+3. `The current selection in the navbar shows up as white, which makes the
+   words hard to read when the tab is selected`: correction after item 3.
+4. `What other UI options did we have again?`
+5. `Do 5-7. Can we make it to where you can also type a quantity on the
+   catalog, detail page, or at checkout in addition to the addition and
+   subtraction?`
+6. `When I click a category chip, don't jump back up to the top of the page.`
+7. `Do 8, 11, and 12`: empty states, footer, two-column login/register.
+8. `put icons next to all the tabs in the nav bar depicting what they are`
+9. `Update PROMPTS.md`
+
+### Summary
+- **Outcome:** Claude proposed 13 UI improvements; items 1–8, 11 and 12 were
+  built.
+  - Order pages got a Placed → Picked Up tracker (`Order.progress_steps`;
+    cancelled orders get a notice).
+  - Self-hosted Inter and Roboto Slab fonts in `assets/fonts` (OFL), with
+    tabular numbers.
+  - The navbar got a gold "B" brand mark, a current-section highlight, and
+    icons on every link (`partials/icon.html`).
+  - Alerts got icons and a dismiss button.
+  - The catalog got a maroon banner and category chips that land on
+    `#filters`.
+  - Photo-less products show a branded initial placeholder.
+  - Quantities can be typed on catalog cards (new `cart:set` route on the
+    `set_cart_quantity` service), next to Add to cart on the detail page, and
+    between new − / + buttons on the cart page.
+  - Empty states use a shared partial.
+  - The footer shows pickup location and hours from the new `STORE_LOCATION`
+    and `STORE_HOURS` settings (in `.env.example`).
+  - Login and register share a two-column layout with a branded panel.
+  - 245 tests (32 new) and Ruff pass. Nothing has been committed, and the
+    pages have not been checked in a browser.
+- **Deviations:** I picked the items in my own batches instead of only
+  Claude's suggested next set. I added typed quantities, which was not on the
+  list. I asked for no jump on chip clicks; Claude used an anchor instead of
+  HTMX because CLAUDE.md limits HTMX to the cart and the reminder bar. That
+  means the banner still scrolls out of view. The PRD gives no store hours or
+  location, so the footer uses placeholder defaults until real ones are set in
+  `.env`. Still open: adding the store settings to CLAUDE.md's Config rule,
+  and icons on the dashboard section tabs.
+- **Sideways:**
+  - The navbar's selected link was white on near-white. DaisyUI styles a
+    `.btn` with `aria-current` as pressed (light background), which Claude
+    had not checked. Claude fixed it with an unlayered navbar rule, then
+    swapped a `color-mix` tint for a fixed translucent white, because
+    Tailwind's fallback for older browsers was solid white and would have
+    brought the bug back.
+  - Three of Claude's new tests were wrong at first and failed until fixed:
+    expecting `+` instead of `%20` in an encoded search, and two heading-order
+    attempts (one matched `<html`).
+  - Claude also caught its own heading-order slip on the auth panel, and a
+    misplaced container-query class on the placeholder, before testing.
+
+---
+
 ## 2026-12-07 — Phase 12: final seed data, end-to-end test, and README
 
 ### Prompts

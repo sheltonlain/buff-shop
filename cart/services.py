@@ -61,6 +61,26 @@ def set_quantity(user, product, quantity):
     return item
 
 
+def set_cart_quantity(user, product, quantity):
+    """Make the user's cart hold exactly `quantity` of `product`, capped at stock.
+
+    Unlike `set_quantity`, this creates the line if it is missing, so a typed quantity
+    works even if the line was removed elsewhere. Below 1 removes the line. Putting an
+    archived or sold-out product into the cart raises CartError, but such a line can
+    still be lowered or removed. Returns the CartItem, or None if the cart has none.
+    """
+    if quantity < 1:
+        remove_from_cart(user, product)
+        return None
+    if CartItem.objects.filter(user=user, product=product).exists():
+        return set_quantity(user, product, quantity)
+    if not product.is_active or product.stock < 1:
+        raise CartError(f"{product.name} is not available right now.")
+    return CartItem.objects.create(
+        user=user, product=product, quantity=min(quantity, product.stock)
+    )
+
+
 def remove_from_cart(user, product):
     """Remove the product's line from the user's cart, if there is one."""
     CartItem.objects.filter(user=user, product=product).delete()

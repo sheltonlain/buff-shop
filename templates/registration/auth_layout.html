@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+Two-column layout for login and register: a branded panel beside the form. The panel
+collapses to a short banner on phones. Pages fill `auth_form`.
+{% endcomment %}
+{% block content %}
+<div class="mx-auto grid w-full max-w-4xl overflow-hidden rounded-box bg-base-100 shadow md:grid-cols-2">
+  <section class="relative overflow-hidden bg-primary p-6 text-primary-content md:p-10">
+    <div class="pointer-events-none absolute -right-12 -bottom-12 h-48 w-48 rounded-full border-[14px] border-secondary/25" aria-hidden="true"></div>
+    <div class="relative">
+      <p class="text-sm font-semibold uppercase tracking-widest text-secondary">Buff Shop</p>
+      <p class="mt-1 font-display text-2xl font-bold md:text-3xl">Reserve online, pay at pickup.</p>
+      <ol class="mt-6 hidden space-y-4 md:block">
+        <li class="flex gap-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary font-bold text-secondary-content" aria-hidden="true">1</span>
+          <span><span class="font-semibold">Find what you need.</span> <span class="text-primary-content/80">Textbooks, apparel, and devices, with live stock.</span></span>
+        </li>
+        <li class="flex gap-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary font-bold text-secondary-content" aria-hidden="true">2</span>
+          <span><span class="font-semibold">Place your order.</span> <span class="text-primary-content/80">We set it aside and you can track its status.</span></span>
+        </li>
+        <li class="flex gap-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary font-bold text-secondary-content" aria-hidden="true">3</span>
+          <span><span class="font-semibold">Pick it up.</span> <span class="text-primary-content/80">Show your passcode or QR code and pay in store.</span></span>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <div class="p-6 md:p-10">
+    {% block auth_form %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

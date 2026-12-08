@@ -12,6 +12,8 @@
     {% include "orders/partials/status_badge.html" with size="badge-lg" %}
   </div>
 
+  {% include "orders/partials/status_steps.html" %}
+
   {% if order.status == "ready" %}
     <div role="alert" class="alert alert-success"><span>Your order is ready. Bring your passcode or QR code to the counter.</span></div>
   {% endif %}

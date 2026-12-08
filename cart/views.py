@@ -16,6 +16,7 @@ from .services import (
     cart_items,
     cart_subtotal,
     remove_from_cart,
+    set_cart_quantity,
     set_quantity,
     with_cart_quantities,
 )
@@ -125,6 +126,31 @@ class DecrementCartView(ProductCartControlView):
             return messages.INFO, ""
         set_quantity(request.user, product, item.quantity - 1)
         return messages.INFO, ""
+
+
+class SetCartQuantityView(ProductCartControlView):
+    """Set the quantity typed into the catalog's stepper. 0 removes it; capped at stock."""
+
+    def get_product(self):
+        # Archived products can still be lowered or removed.
+        return get_object_or_404(Product, pk=self.kwargs["pk"])
+
+    def change(self, request, product):
+        requested = parse_quantity(request.POST.get("quantity"), default=None)
+        if requested is None:
+            return messages.ERROR, "Please enter a whole number."
+        try:
+            item = set_cart_quantity(request.user, product, requested)
+        except CartError as error:
+            return messages.ERROR, str(error)
+        if item is None:
+            return messages.SUCCESS, f"Removed {product.name} from your cart."
+        if item.quantity < requested:
+            return (
+                messages.WARNING,
+                f"Only {product.stock} of {product.name} in stock. Your cart has {item.quantity}.",
+            )
+        return messages.SUCCESS, f"Your cart has {item.quantity} of {product.name}."
 
 
 class CartLineView(LoginRequiredMixin, View):

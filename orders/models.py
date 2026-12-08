@@ -52,12 +52,34 @@ class Order(models.Model):
         return NEXT_STATUS.get(self.status)
 
     @property
+    def progress_steps(self):
+        """The forward path as tracker steps: dicts with `label`, `done` and `current`.
+
+        A step is done once the order has reached or passed it. Cancelled orders are
+        off the path, so they get an empty list and templates show a notice instead.
+        """
+        if self.status == self.Status.CANCELLED:
+            return []
+        reached = PROGRESS_PATH.index(self.status)
+        return [
+            {"label": status.label, "done": i <= reached, "current": i == reached}
+            for i, status in enumerate(PROGRESS_PATH)
+        ]
+
+    @property
     def passcode_display(self):
         return format_passcode(self.passcode)
 
     def get_confirmation_url(self):
         return reverse("orders:confirmation", args=[self.pk])
 
+
+PROGRESS_PATH = [
+    Order.Status.PLACED,
+    Order.Status.PREPARING,
+    Order.Status.READY,
+    Order.Status.PICKED_UP,
+]
 
 FINAL_STATUSES = {Order.Status.PICKED_UP, Order.Status.CANCELLED}
 

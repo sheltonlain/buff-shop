@@ -47,11 +47,7 @@
     </table>
   </div>
 {% else %}
-  <div class="card bg-base-100 shadow">
-    <div class="card-body items-center text-center">
-      <p>You haven't placed any orders yet.</p>
-      <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Start shopping</a>
-    </div>
-  </div>
+  {% url 'catalog:product_list' as catalog_url %}
+  {% include "partials/empty_state.html" with icon="receipt" title="You haven't placed any orders yet." text="When you place an order, you'll track it here and find your pickup passcode." action_url=catalog_url action_label="Start shopping" %}
 {% endif %}
 {% endblock %}

@@ -15,8 +15,34 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="footer footer-center p-4 text-sm text-base-content/70">
-    <p>Buff Shop &middot; Order online, pay and pick up in store.</p>
+  {# Location and hours come from settings (STORE_LOCATION, STORE_HOURS in .env). #}
+  <footer class="mt-8 border-t-4 border-secondary bg-neutral text-neutral-content">
+    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 text-sm sm:grid-cols-3">
+      <div class="space-y-2">
+        <a href="{% url 'catalog:product_list' %}" class="inline-flex items-center gap-2">
+          <span class="grid h-8 w-8 place-items-center rounded-lg bg-secondary font-display text-lg font-bold text-secondary-content" aria-hidden="true">B</span>
+          <span class="font-display text-lg font-bold">Buff Shop</span>
+        </a>
+        <p class="text-neutral-content/75">Reserve online, then pay and pick up in store. Nothing is charged until you collect your order.</p>
+      </div>
+      <div class="space-y-2">
+        <h2 class="font-display text-base font-semibold text-secondary">Pickup</h2>
+        <p class="flex items-start gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+          <span>{{ store_location }}</span>
+        </p>
+        <p class="text-neutral-content/75">Bring your passcode or QR code when your order says Ready for Pick Up.</p>
+      </div>
+      <div class="space-y-2">
+        <h2 class="font-display text-base font-semibold text-secondary">Hours</h2>
+        <ul class="space-y-1">
+          {% for line in store_hours %}<li>{{ line }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-neutral-content/15 py-3 text-center text-xs text-neutral-content/60">
+      Buff Shop &middot; Campus bookstore ordering
+    </div>
   </footer>
 </body>
 </html>

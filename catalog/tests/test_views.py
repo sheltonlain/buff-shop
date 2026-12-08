@@ -84,3 +84,42 @@ def test_product_shows_photo_when_present_and_placeholder_otherwise(client, sett
     content = client.get(with_photo.get_absolute_url()).content.decode()
     assert with_photo.image.url in content
     assert "No photo" not in content
+
+
+@pytest.mark.django_db
+def test_category_chips_mark_the_selected_one_and_keep_the_search(client):
+    books = CategoryFactory(name="Books")
+    CategoryFactory(name="Apparel")
+
+    content = client.get(CATALOG_URL, {"q": "buff tee", "category": books.pk}).content.decode()
+
+    assert f'href="{CATALOG_URL}?q=buff%20tee&amp;category={books.pk}#filters"' in content
+    assert f'href="{CATALOG_URL}?q=buff%20tee#filters"' in content  # All keeps the search
+    assert 'aria-current="page">Books<' in content
+    assert f'name="category" value="{books.pk}"' in content  # searching stays in the category
+
+
+@pytest.mark.django_db
+def test_all_chip_is_current_without_a_category(client):
+    CategoryFactory(name="Books")
+    content = client.get(CATALOG_URL).content.decode()
+    assert 'aria-current="page">All<' in content
+    assert 'name="category"' not in content
+
+
+@pytest.mark.django_db
+def test_empty_search_offers_to_clear_the_filters(client):
+    content = client.get(CATALOG_URL, {"q": "zzz"}).content.decode()
+    assert "No products found." in content
+    assert f'href="{CATALOG_URL}#filters" class="btn btn-primary mt-5">Clear filters<' in content
+
+
+@pytest.mark.django_db
+def test_footer_shows_the_pickup_location_and_hours_from_settings(client, settings):
+    settings.STORE_LOCATION = "Room 101, Student Center"
+    settings.STORE_HOURS = ["Mon–Thu 9 AM – 5 PM", "Fri closed"]
+
+    content = client.get(CATALOG_URL).content.decode()
+
+    assert "Room 101, Student Center" in content
+    assert "<li>Mon–Thu 9 AM – 5 PM</li><li>Fri closed</li>" in content

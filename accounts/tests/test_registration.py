@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.urls import reverse
 
@@ -72,3 +74,13 @@ def test_failed_registration_shows_error_summary_and_field_error(client, custome
     assert "Please fix the highlighted fields below." in html
     assert "An account with this email already exists." in html
     assert "Password rules:" in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["accounts:login", "accounts:register"])
+def test_login_and_register_show_the_branded_panel_beside_the_form(client, name):
+    content = client.get(reverse(name)).content.decode()
+    assert "Reserve online, pay at pickup." in content
+    assert (
+        re.search(r"<h[1-6]", content).group() == "<h1"
+    )  # the panel adds no heading before the form's

@@ -30,16 +30,32 @@
             {% endif %}
 
             <div class="flex flex-wrap items-center gap-2">
-              <form method="post" action="{% url 'cart:update' product.pk %}"
-                    hx-post="{% url 'cart:update' product.pk %}" hx-trigger="change, submit"
-                    hx-target="#cart-body" class="flex items-center gap-2" novalidate>
-                {% csrf_token %}
-                <label for="qty-{{ product.pk }}" class="text-sm">Qty</label>
-                <input id="qty-{{ product.pk }}" type="number" name="quantity" value="{{ item.quantity }}"
-                       min="0" max="{{ product.stock }}" step="1" inputmode="numeric"
-                       class="input input-sm w-20">
-                <noscript><button type="submit" class="btn btn-sm">Update</button></noscript>
-              </form>
+              <label for="qty-{{ product.pk }}" class="text-sm">Qty</label>
+              {# − and + post the new total to the same update URL as the typed box. #}
+              <div class="flex items-center gap-1" role="group" aria-label="Quantity of {{ product.name }}">
+                <form method="post" action="{% url 'cart:update' product.pk %}"
+                      hx-post="{% url 'cart:update' product.pk %}" hx-target="#cart-body">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
+                  <button type="submit" class="btn btn-primary btn-sm btn-square"
+                          aria-label="{% if item.quantity == 1 %}Remove {{ product.name }} from cart{% else %}One fewer {{ product.name }}{% endif %}">&minus;</button>
+                </form>
+                <form method="post" action="{% url 'cart:update' product.pk %}"
+                      hx-post="{% url 'cart:update' product.pk %}" hx-trigger="change, submit" hx-sync="this:replace"
+                      hx-target="#cart-body" novalidate>
+                  {% csrf_token %}
+                  <input id="qty-{{ product.pk }}" type="number" name="quantity" value="{{ item.quantity }}"
+                         min="0" max="{{ product.stock }}" step="1" inputmode="numeric"
+                         class="input input-sm qty-input w-14 text-center font-semibold">
+                </form>
+                <form method="post" action="{% url 'cart:update' product.pk %}"
+                      hx-post="{% url 'cart:update' product.pk %}" hx-target="#cart-body">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
+                  <button type="submit" class="btn btn-primary btn-sm btn-square" aria-label="One more {{ product.name }}"
+                          {% if item.quantity >= product.stock or not product.is_active %}disabled title="No more in stock"{% endif %}>+</button>
+                </form>
+              </div>
               <form method="post" action="{% url 'cart:remove' product.pk %}"
                     hx-post="{% url 'cart:remove' product.pk %}" hx-target="#cart-body">
                 {% csrf_token %}
@@ -77,9 +93,6 @@
   </aside>
 </div>
 {% else %}
-  <div class="rounded-box bg-base-100 p-10 text-center shadow">
-    <p class="text-lg font-semibold">Your cart is empty.</p>
-    <p class="mb-4 text-base-content/70">Browse the shop and add something you need.</p>
-    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Browse the shop</a>
-  </div>
+  {% url 'catalog:product_list' as catalog_url %}
+  {% include "partials/empty_state.html" with icon="cart" title="Your cart is empty." text="Browse textbooks, apparel, and devices, then reserve what you need for pickup." action_url=catalog_url action_label="Browse the shop" %}
 {% endif %}
