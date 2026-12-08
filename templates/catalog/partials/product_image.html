@@ -1,9 +1,9 @@
+{% load static %}
 {% if product.image %}
   <img src="{{ product.image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover" loading="lazy">
 {% else %}
-  {# Branded stand-in: the product's initial on a maroon-to-gold tint. #}
-  <div class="@container relative flex h-full w-full items-center justify-center overflow-hidden bg-linear-to-br from-primary/15 via-base-200 to-secondary/30" role="img" aria-label="No photo for {{ product.name }}">
-    <div class="absolute -right-6 -bottom-6 aspect-square w-1/2 rounded-full border-8 border-secondary/30" aria-hidden="true"></div>
-    <span class="font-display text-[clamp(1.75rem,30cqw,5rem)] font-bold text-primary/50" aria-hidden="true">{{ product.name|first|upper }}</span>
+  {# Shared placeholder photo on a maroon-to-gold tint; contained so the art is never cropped. #}
+  <div class="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/15 via-base-200 to-secondary/30 p-[12%]">
+    <img src="{% static 'img/product-placeholder.png' %}" alt="No photo for {{ product.name }}" class="h-full w-full object-contain opacity-80" loading="lazy">
   </div>
 {% endif %}

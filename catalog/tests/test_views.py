@@ -80,10 +80,12 @@ def test_product_shows_photo_when_present_and_placeholder_otherwise(client, sett
 
     content = client.get(without_photo.get_absolute_url()).content.decode()
     assert "No photo for Plain Tee" in content
+    assert "img/product-placeholder.png" in content
 
     content = client.get(with_photo.get_absolute_url()).content.decode()
     assert with_photo.image.url in content
     assert "No photo" not in content
+    assert "product-placeholder" not in content
 
 
 @pytest.mark.django_db
