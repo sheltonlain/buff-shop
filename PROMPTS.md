@@ -30,6 +30,30 @@ Each entry has this shape:
 
 ---
 
+## 2026-12-07 — Account page with user details and password change
+
+### Prompts
+1. `When logged in, I want to be able to click on the account tab in the nav
+   bar and show user information and have a change password option`
+2. `Update PROMPTS and commit and push to main`
+
+### Summary
+- **Outcome:** On desktop, the navbar's "Hi, <name>" greeting became an
+  **Account** tab. On phones, the menu gained an Account item and kept the
+  greeting. Added `/accounts/account/`, a login-required page with the user's
+  name, Staff/Customer badge, username, email, join date and order count
+  (linked to My orders). Added `/accounts/password/`, which uses Django's
+  built-in password change, keeps the user logged in, and returns to the
+  account page with a success message. The shared form partial now shows the
+  password rules and the re-enter note on the change form. Six new tests in
+  `accounts/tests/test_account.py`. Ruff and the full pytest suite pass.
+- **Deviations:** None. There was no Account tab yet, so Claude treated the
+  greeting as the tab and replaced it with an "Account" label on desktop.
+- **Sideways:** Nothing went wrong. The pages were checked by tests only, not
+  opened in a browser.
+
+---
+
 ## 2026-12-07 â€” UI polish: status tracker, fonts, navbar, catalog, cart, footer, auth pages
 
 ### Prompts

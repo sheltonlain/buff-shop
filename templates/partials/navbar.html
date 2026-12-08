@@ -19,7 +19,7 @@
         Cart
         <span class="badge badge-secondary badge-sm cart-count">{{ cart_count|default:0 }}</span>
       </a>
-      <span class="flex items-center gap-1.5 px-2 text-sm opacity-90">{% include "partials/icon.html" with name="user" %}Hi, {{ user.first_name|default:user.username }}</span>
+      <a href="{% url 'accounts:account' %}" class="btn btn-ghost btn-sm gap-1.5 rounded-b-none text-primary-content" {% if ns == 'accounts' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="user" %}Account</a>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
         <button type="submit" class="btn btn-secondary btn-sm gap-1.5">{% include "partials/icon.html" with name="logout" %}Log out</button>
@@ -47,6 +47,7 @@
         <li class="menu-title flex-row items-center gap-1.5">{% include "partials/icon.html" with name="user" %}Hi, {{ user.first_name|default:user.username }}</li>
         {% if user.is_staff %}<li><a href="{% url 'dashboard:home' %}">{% include "partials/icon.html" with name="dashboard" %}Dashboard</a></li>{% endif %}
         <li><a href="{% url 'orders:order_list' %}">{% include "partials/icon.html" with name="orders" %}My orders</a></li>
+        <li><a href="{% url 'accounts:account' %}">{% include "partials/icon.html" with name="user" %}Account</a></li>
         <li>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}

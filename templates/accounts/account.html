@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My account · Buff Shop{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-6">
+  <div>
+    <h1 class="text-3xl font-bold">My account</h1>
+    <p class="text-base-content/70">Your details as the shop has them.</p>
+  </div>
+
+  <section class="card bg-base-100 shadow">
+    <div class="card-body">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="card-title">{{ user.get_full_name|default:user.username }}</h2>
+        {% if user.is_staff %}<span class="badge badge-primary">Staff</span>{% else %}<span class="badge badge-ghost">Customer</span>{% endif %}
+      </div>
+      <dl class="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr]">
+        <dt class="text-sm text-base-content/70">Username</dt>
+        <dd class="font-medium break-all">{{ user.username }}</dd>
+        <dt class="text-sm text-base-content/70">Name</dt>
+        <dd class="font-medium">{{ user.get_full_name|default:"—" }}</dd>
+        <dt class="text-sm text-base-content/70">Email</dt>
+        <dd class="font-medium break-all">{{ user.email }}</dd>
+        <dt class="text-sm text-base-content/70">Member since</dt>
+        <dd class="font-medium">{{ user.date_joined|date:"M j, Y" }}</dd>
+        <dt class="text-sm text-base-content/70">Orders</dt>
+        <dd class="font-medium"><a href="{% url 'orders:order_list' %}" class="link link-primary">{{ order_count }} order{{ order_count|pluralize }}</a></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Password</h2>
+      <p class="text-sm text-base-content/70">Change the password you use to log in. You'll stay logged in on this device.</p>
+      <div class="card-actions">
+        <a href="{% url 'accounts:password_change' %}" class="btn btn-primary">Change password</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

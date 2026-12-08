@@ -2,7 +2,7 @@
   <div role="alert" class="alert alert-error mb-4">
     <div>
       {% for error in form.non_field_errors %}<p>{{ error }}</p>{% empty %}<p>Please fix the highlighted fields below.</p>{% endfor %}
-      {% if form.password1 or form.password %}<p class="text-sm">For your security, please re-enter your password.</p>{% endif %}
+      {% if form.password1 or form.password or form.new_password1 %}<p class="text-sm">For your security, please re-enter your password.</p>{% endif %}
     </div>
   </div>
 {% endif %}
@@ -19,7 +19,7 @@
     {% for error in field.errors %}<p class="text-sm text-error whitespace-normal">{{ error }}</p>{% endfor %}
     {% if field.help_text %}
       <div class="text-xs text-base-content/60 whitespace-normal [&_ul]:list-disc [&_ul]:pl-5">
-        {% if field.name == "password1" %}<p class="font-semibold">Password rules:</p>{% endif %}
+        {% if field.name == "password1" or field.name == "new_password1" %}<p class="font-semibold">Password rules:</p>{% endif %}
         {{ field.help_text|safe }}
       </div>
     {% endif %}
