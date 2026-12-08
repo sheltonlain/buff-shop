@@ -97,7 +97,7 @@ Each entry has this shape:
 
 ---
 
-## 2026-12-07 — Account page with user details and password change
+## 2026-12-07 â€” Account page with user details and password change
 
 ### Prompts
 1. `When logged in, I want to be able to click on the account tab in the nav
